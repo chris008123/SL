@@ -110,6 +110,11 @@ const testimonials = [
 
 const workItems = [featuredProject, ...showcaseProjects.slice(0, 5)]
 
+// Real, live projects named on the first screen, so the hero shows work and not only a mood.
+const liveWork = ['Miuzicly', 'Tutorly', 'RabiReigns']
+  .map((name) => showcaseProjects.find((p) => p.name === name))
+  .filter((p) => p && p.liveUrl && p.liveUrl !== '#')
+
 // The two halves part as you scroll into the core.
 const heroLines = ['We build the software', 'your business runs on.']
 
@@ -173,7 +178,7 @@ function HeroStatement({ className = '', ...rest }) {
         <span className="text-security-ink dark:text-security-glow">security</span>.
       </p>
       <p className="mx-auto mt-5 max-w-lg text-lead text-muted">
-        One team handles all four, so your project is never passed between agencies.
+        The same team works on all four, so the people who build your app also host it and keep it secure.
       </p>
     </div>
   )
@@ -470,6 +475,20 @@ export default function Home() {
                   See our work
                 </Button>
               </div>
+              {liveWork.length > 0 && (
+                <p data-hero-intro className="mt-8 text-sm text-subtle">
+                  Live now:{' '}
+                  {liveWork.map((p, i) => (
+                    <span key={p.id}>
+                      {i > 0 && (i === liveWork.length - 1 ? ' and ' : ', ')}
+                      <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="link">
+                        {p.name}
+                        <span className="sr-only"> (opens in a new tab)</span>
+                      </a>
+                    </span>
+                  ))}
+                </p>
+              )}
             </div>
 
             {/* Shown while the camera is inside the core */}
