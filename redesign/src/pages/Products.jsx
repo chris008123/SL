@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import SectionHeading from '../components/ui/SectionHeading'
 import Card from '../components/ui/Card'
+import { featuredProject, showcaseProjects } from '../data/projects'
 
 const products = [
   {
@@ -196,125 +197,6 @@ const showcaseStats = [
   { value: '98%', label: 'Client Satisfaction' },
   { value: '6+', label: 'Happy Clients' },
   { value: '2+', label: 'Years Building' },
-]
-
-const featuredProject = {
-  id: 'sl-hub',
-  name: 'SL Hub',
-  category: 'Mobile App',
-  description: 'A community platform for tech builders, built with a custom dark-themed UI system. Live stats, push notification infrastructure, notification/email digests, and a restricted admin panel keep the community informed and organized.',
-  tech: ['React Native', 'Expo Router', 'Supabase', 'Zustand'],
-  color: 'from-blue-500 to-cyan-500',
-  icon: Smartphone,
-  // Drop a real screenshot here, e.g. '/images/projects/sl-hub.webp'
-  image: '/images/projects/sl-hub.webp',
-  stats: {
-    builders: '2',
-    uptime: '99.9%',
-    build: '8 weeks',
-  },
-  // No public web URL yet since this is a mobile app — point this at your App/Play Store listing when live
-  liveUrl: '#',
-  caseStudyUrl: '#',
-}
-
-const showcaseProjects = [
-  {
-    id: 'miuzicly',
-    name: 'Miuzicly',
-    category: 'SaaS',
-    description: 'A web app engineered for keeping musical scripts.',
-    tech: ['React', 'TypeScript', 'Framer Motion'],
-    color: 'bg-gradient-to-r from-green-800 via-green-600 to-lime-500',
-    icon: Smartphone,
-    image: '/images/projects/miuzicly.webp',
-    liveUrl: 'https://miuzicly.vercel.app',
-    caseStudyUrl: '#',
-  },
-  {
-    id: 'tutorly',
-    name: 'Tutorly',
-    category: 'SaaS',
-    description: 'A Q&A web platform connecting developers with tutors for real-time help and mentorship.',
-    tech: ['React', 'Supabase', 'TailwindCSS'],
-    color: 'from-pink-500 to-rose-500',
-    icon: Users,
-    image: '/images/projects/tutorly.webp',
-    liveUrl: 'https://tutorly-frontend-blue.vercel.app',
-    caseStudyUrl: '#',
-  },
-  {
-    id: 'rabi',
-    name: 'RabiReigns',
-    category: 'SaaS',
-    description: 'A web platform for real-time buying of products.',
-    tech: ['React', 'Supabase', 'TailwindCSS'],
-    color: 'from-rose-950 to-red-700',
-    icon: Users,
-    image: '/images/projects/rabi.webp',
-    liveUrl: 'https://rabireigns.vercel.app',
-    caseStudyUrl: '#',
-  },
-  {
-    id: 'uni-cam',
-    name: 'Uni-cam',
-    category: 'SaaS',
-    description: 'A web platform connecting university students with real-time video and connection.',
-    tech: ['React', 'Supabase', 'TailwindCSS'],
-    color: 'from-blue-500 to-cyan-300',
-    icon: Users,
-    image: '/images/projects/Uni-cam.webp',
-    liveUrl: 'https://uni-cam.vercel.app',
-    caseStudyUrl: '#',
-  },
-  {
-    id: 'ecommerce',
-    name: 'E-commerce',
-    category: 'SaaS',
-    description: 'A web platform for real-time buying of products.',
-    tech: ['React', 'Supabase', 'TailwindCSS'],
-    color: 'from-orange-700 to-orange-500',
-    icon: Users,
-    image: '/images/projects/e-commerce.webp',
-    liveUrl: 'https://e-commerce-bice-one-71.vercel.app',
-    caseStudyUrl: '#',
-  },
-  {
-    id: 'olympus',
-    name: 'Olympus',
-    category: 'SaaS',
-    description: 'A web platform for real-time buying of products.',
-    tech: ['React', 'Supabase', 'TailwindCSS'],
-    color: 'from-yellow-400 to-yellow-600',
-    icon: Users,
-    image: '/images/projects/olympus.webp',
-    liveUrl: 'https://olympus-black.vercel.app',
-    caseStudyUrl: '#',
-  },
-  {
-    id: 'restaurant',
-    name: 'Restaurant',
-    category: 'Dashboard',
-    description: 'A modular knowledge management app with a full light/dark theme system built on CSS custom properties.',
-    tech: ['React', 'TypeScript', 'Framer Motion'],
-    color: 'from-blue-600 to-sky-500',
-    icon: Database,
-    image: '/images/projects/restaurant.webp',
-    liveUrl: 'https://restaurant-three-steel.vercel.app',
-    caseStudyUrl: '#',
-  },
-  {
-    id: 'skillmap',
-    name: 'SkillMap',
-    category: 'Dashboard',
-    description: 'A department and role-matching tool used to onboard and organize new team members automatically.',
-    tech: ['React', 'Groq API', 'Netlify Functions'],
-    color: 'from-violet-500 to-fuchsia-500',
-    icon: BarChart3,
-    image: '/images/projects/sl-info.webp',
-    liveUrl: 'https://sl-info-666c.netlify.app',
-    caseStudyUrl: '#',
-  },
 ]
 
 export default function Products() {
