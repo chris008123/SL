@@ -7,8 +7,6 @@ import {
 import SectionHeading from '../components/ui/SectionHeading'
 import Card from '../components/ui/Card'
 import HeroIllustration from '../components/HeroIllustration'
-import './HeroShimmerText.css'
-import './decorativeblock.css'
 
 // Animation variants
 const fadeInUp = {
