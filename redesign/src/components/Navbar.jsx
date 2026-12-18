@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, Sun, Moon, ChevronDown } from 'lucide-react'
+import { Sun, Moon } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { useLenis } from '../motion/SmoothScroll'
 import Button from './ui/Button'
@@ -14,11 +14,11 @@ export const pillars = [
   { name: 'Cybersecurity', path: '/services#security', dot: 'bg-security', note: 'Audits, testing and monitoring' },
 ]
 
-const navLinks = [
+const pages = [
   { name: 'Home', path: '/' },
   { name: 'About', path: '/about' },
-  { name: 'Services', path: '/services', dropdown: pillars },
-  { name: 'Products', path: '/products' },
+  { name: 'Services', path: '/services' },
+  { name: 'Work', path: '/products' },
   { name: 'Careers', path: '/careers' },
   { name: 'Blog', path: '/blog' },
   { name: 'Contact', path: '/contact' },
@@ -26,13 +26,13 @@ const navLinks = [
 
 const ease = [0.16, 1, 0.3, 1]
 
-function ThemeToggle({ className = '' }) {
+function ThemeToggle() {
   const { darkMode, toggleTheme } = useTheme()
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      className={`grid h-11 w-11 place-items-center rounded-full text-dark-700 transition-colors hover:bg-dark-900/5 dark:text-dark-200 dark:hover:bg-white/10 ${className}`}
+      className="grid h-11 w-11 place-items-center rounded-full text-dark-700 transition-colors hover:bg-dark-900/5 dark:text-dark-200 dark:hover:bg-white/10"
       aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
     >
       <AnimatePresence mode="wait" initial={false}>
@@ -50,99 +50,21 @@ function ThemeToggle({ className = '' }) {
   )
 }
 
-function ServicesMenu({ link, isActive }) {
-  const [open, setOpen] = useState(false)
-  const wrapRef = useRef(null)
-  const menuId = 'services-menu'
-
-  useEffect(() => {
-    if (!open) return undefined
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        setOpen(false)
-        wrapRef.current?.querySelector('button')?.focus()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [open])
-
+// Two bars that cross into an X when the menu is open.
+function MenuIcon({ open }) {
   return (
-    <div
-      ref={wrapRef}
-      className="relative"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onBlur={(e) => {
-        if (!wrapRef.current.contains(e.relatedTarget)) setOpen(false)
-      }}
-    >
-      <div className="flex items-center">
-        <NavItem to={link.path} label={link.name} isActive={isActive} />
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={menuId}
-          aria-label="Show services"
-          onClick={() => setOpen((v) => !v)}
-          className="-ml-2 grid h-11 w-8 place-items-center rounded-full text-dark-500 hover:text-dark-900 dark:text-dark-400 dark:hover:text-white"
-        >
-          <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id={menuId}
-            initial={{ opacity: 0, y: 10, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 6, scale: 0.98 }}
-            transition={{ duration: 0.25, ease }}
-            className="absolute left-1/2 top-full w-[22rem] -translate-x-1/2 pt-3"
-          >
-            <ul className="glass-card p-2 shadow-lift">
-              {link.dropdown.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    to={item.path}
-                    className="group flex items-start gap-3 rounded-2xl px-4 py-3 transition-colors hover:bg-dark-900/5 dark:hover:bg-white/5"
-                  >
-                    <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${item.dot}`} aria-hidden="true" />
-                    <span>
-                      <span className="block font-medium text-dark-900 dark:text-white">{item.name}</span>
-                      <span className="block text-sm text-subtle">{item.note}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  )
-}
-
-function NavItem({ to, label, isActive }) {
-  return (
-    <NavLink
-      to={to}
-      end={to === '/'}
-      aria-current={isActive ? 'page' : undefined}
-      className={`relative flex h-11 items-center rounded-full px-4 text-[0.9375rem] font-medium transition-colors ${
-        isActive ? 'text-dark-950 dark:text-white' : 'text-dark-600 hover:text-dark-950 dark:text-dark-300 dark:hover:text-white'
-      }`}
-    >
-      {isActive && (
-        <motion.span
-          layoutId="nav-active"
-          className="absolute inset-0 rounded-full bg-dark-900/[0.06] dark:bg-white/10"
-          transition={{ type: 'spring', stiffness: 400, damping: 34 }}
-        />
-      )}
-      <span className="relative">{label}</span>
-    </NavLink>
+    <span className="relative block h-3 w-5" aria-hidden="true">
+      <span
+        className={`absolute left-0 h-[2px] w-5 rounded-full bg-current transition-transform duration-300 ${
+          open ? 'top-[5px] rotate-45' : 'top-0'
+        }`}
+      />
+      <span
+        className={`absolute left-0 h-[2px] w-5 rounded-full bg-current transition-transform duration-300 ${
+          open ? 'top-[5px] -rotate-45' : 'top-[10px]'
+        }`}
+      />
+    </span>
   )
 }
 
@@ -152,8 +74,10 @@ export default function Navbar() {
   const [hidden, setHidden] = useState(false)
   const location = useLocation()
   const lenis = useLenis()
+  const toggleRef = useRef(null)
+  const firstLinkRef = useRef(null)
 
-  // Floating pill once you leave the top; hide while scrolling down, return on the way up.
+  // A soft bar once you leave the top; hide while scrolling down, return on the way up.
   useEffect(() => {
     let last = window.scrollY
     const onScroll = () => {
@@ -171,132 +95,164 @@ export default function Navbar() {
   // Close the menu on navigation.
   useEffect(() => setIsOpen(false), [location.pathname, location.hash])
 
-  // While the mobile menu is open: stop page scrolling, close on Escape.
+  // While the menu is open: the page behind can't scroll or take focus, and Escape closes it.
   useEffect(() => {
     if (!isOpen) return undefined
+    const behind = [document.getElementById('main'), document.querySelector('footer')].filter(Boolean)
     lenis?.stop()
     document.documentElement.style.overflow = 'hidden'
+    behind.forEach((el) => el.setAttribute('inert', ''))
+    const focusTimer = setTimeout(() => firstLinkRef.current?.focus(), 350)
     const onKey = (e) => e.key === 'Escape' && setIsOpen(false)
     document.addEventListener('keydown', onKey)
+    const toggle = toggleRef.current
     return () => {
+      clearTimeout(focusTimer)
       lenis?.start()
       document.documentElement.style.overflow = ''
+      behind.forEach((el) => el.removeAttribute('inert'))
       document.removeEventListener('keydown', onKey)
+      toggle?.focus()
     }
   }, [isOpen, lenis])
 
   const isActive = (path) => (path === '/' ? location.pathname === '/' : location.pathname.startsWith(path))
   const showBar = !hidden || isOpen
+  const solid = scrolled && !isOpen
 
   return (
     <>
-    <header
-      className={`fixed inset-x-0 top-0 z-50 flex justify-center px-3 transition-transform duration-500 ease-out ${
-        showBar ? 'translate-y-0' : '-translate-y-[120%]'
-      }`}
-    >
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-dark-950"
-      >
-        Skip to content
-      </a>
-
-      <nav
-        aria-label="Main"
-        className={`flex w-full items-center justify-between transition-[max-width,margin,padding,background-color,box-shadow,border-radius] duration-500 ease-out ${
-          scrolled && !isOpen
-            ? 'mt-3 max-w-6xl rounded-full bg-white/75 py-1.5 pl-5 pr-2 shadow-lift ring-1 ring-dark-900/[0.06] backdrop-blur-xl dark:bg-dark-950/65 dark:ring-white/10'
-            : 'mt-0 max-w-7xl rounded-none bg-transparent px-2 py-5 sm:px-5 lg:px-7'
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-transform duration-500 ease-out ${
+          showBar ? 'translate-y-0' : '-translate-y-full'
         }`}
       >
-        <Link to="/" className="flex h-11 items-center gap-3" aria-label="SL home">
-          <img src="/favicon.svg" alt="" width="28" height="42" className="h-10 w-auto" />
-          <span className="font-display text-xl font-semibold tracking-tight text-dark-950 dark:text-white">SL</span>
-        </Link>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-dark-950"
+        >
+          Skip to content
+        </a>
 
-        <div className="hidden items-center lg:flex">
-          {navLinks.map((link) =>
-            link.dropdown ? (
-              <ServicesMenu key={link.name} link={link} isActive={isActive(link.path)} />
-            ) : (
-              <NavItem key={link.name} to={link.path} label={link.name} isActive={isActive(link.path)} />
-            ),
-          )}
+        <div
+          className={`transition-[background-color,box-shadow] duration-500 ${
+            solid ? 'bg-[rgb(var(--surface)/0.78)] shadow-[0_1px_0_rgb(var(--line)/0.08)] backdrop-blur-xl' : 'bg-transparent'
+          }`}
+        >
+          <nav aria-label="Main" className="container-custom flex h-[4.5rem] items-center justify-between">
+            <Link to="/" className="flex h-11 items-center gap-3" aria-label="SL home">
+              <img src="/favicon.svg" alt="" width="28" height="42" className="h-9 w-auto" />
+              <span className="font-display text-xl font-semibold tracking-tight text-dark-950 dark:text-white">SL</span>
+            </Link>
+
+            <div className="flex items-center gap-1 sm:gap-2">
+              <ThemeToggle />
+              <Button to="/contact" size="sm" className="hidden sm:inline-flex" magnetic>
+                Start a project
+              </Button>
+              <button
+                ref={toggleRef}
+                type="button"
+                onClick={() => setIsOpen((v) => !v)}
+                aria-expanded={isOpen}
+                aria-controls="site-menu"
+                className="flex h-11 items-center gap-3 rounded-full px-4 text-[0.9375rem] font-medium text-dark-900 transition-colors hover:bg-dark-900/5 dark:text-white dark:hover:bg-white/10"
+              >
+                <span>{isOpen ? 'Close' : 'Menu'}</span>
+                <MenuIcon open={isOpen} />
+              </button>
+            </div>
+          </nav>
         </div>
+      </header>
 
-        <div className="flex items-center gap-1">
-          <ThemeToggle />
-          <Button to="/contact" size="sm" className="hidden sm:inline-flex" magnetic>
-            Start a project
-          </Button>
-          <button
-            type="button"
-            onClick={() => setIsOpen((v) => !v)}
-            aria-expanded={isOpen}
-            aria-controls="mobile-menu"
-            aria-label={isOpen ? 'Close menu' : 'Open menu'}
-            className="grid h-11 w-11 place-items-center rounded-full text-dark-800 hover:bg-dark-900/5 dark:text-dark-100 dark:hover:bg-white/10 lg:hidden"
-          >
-            {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-          </button>
-        </div>
-      </nav>
-
-    </header>
-      {/* Mobile menu: a full-screen sheet with large links */}
+      {/* Full-screen menu, the same on every screen size */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            id="mobile-menu"
+            id="site-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
             initial={{ clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             exit={{ clipPath: 'inset(0 0 100% 0)' }}
-            transition={{ duration: 0.6, ease }}
-            className="fixed inset-0 z-40 overflow-y-auto bg-[rgb(var(--surface))] px-6 pb-10 pt-28 lg:hidden"
+            transition={{ duration: 0.65, ease }}
+            className="fixed inset-0 z-40 overflow-y-auto bg-[rgb(var(--surface))]"
           >
-            <ul className="space-y-1">
-              {navLinks.map((link, i) => (
-                <motion.li
-                  key={link.name}
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15 + i * 0.05, duration: 0.5, ease }}
-                >
-                  <Link
-                    to={link.path}
-                    aria-current={isActive(link.path) ? 'page' : undefined}
-                    className={`block py-2 font-display text-4xl font-semibold tracking-tight ${
-                      isActive(link.path) ? 'text-primary-700 dark:text-primary-300' : 'text-dark-950 dark:text-white'
-                    }`}
-                  >
-                    {link.name}
-                  </Link>
-                  {link.dropdown && (
-                    <ul className="mb-3 mt-1 grid gap-1 pl-1">
-                      {link.dropdown.map((item) => (
-                        <li key={item.name}>
-                          <Link to={item.path} className="flex min-h-[44px] items-center gap-3 text-base text-muted">
-                            <span className={`h-2 w-2 rounded-full ${item.dot}`} aria-hidden="true" />
-                            {item.name}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </motion.li>
-              ))}
-            </ul>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="mt-10"
-            >
-              <Button to="/contact" size="lg" className="w-full">
-                Start a project
-              </Button>
-            </motion.div>
+            <div className="container-custom grid min-h-full gap-14 pb-12 pt-28 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-20 lg:pb-16">
+              <nav aria-label="Pages">
+                <ul>
+                  {pages.map((page, i) => (
+                    <motion.li
+                      key={page.path}
+                      initial={{ opacity: 0, y: 28 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 0.18 + i * 0.045, duration: 0.6, ease }}
+                    >
+                      <Link
+                        ref={i === 0 ? firstLinkRef : undefined}
+                        to={page.path}
+                        aria-current={isActive(page.path) ? 'page' : undefined}
+                        className={`group inline-flex items-baseline gap-4 py-1 font-display text-[clamp(2.4rem,6.5vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.04em] transition-colors ${
+                          isActive(page.path)
+                            ? 'text-primary-700 dark:text-primary-400'
+                            : 'text-dark-950 hover:text-primary-700 dark:text-white dark:hover:text-primary-400'
+                        }`}
+                      >
+                        {page.name}
+                      </Link>
+                    </motion.li>
+                  ))}
+                </ul>
+              </nav>
+
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.45, duration: 0.6, ease }}
+                className="grid gap-12 sm:grid-cols-2 lg:grid-cols-1"
+              >
+                <div>
+                  <h2 className="font-sans text-sm font-semibold text-dark-950 dark:text-white">Services</h2>
+                  <ul className="mt-4 grid gap-1">
+                    {pillars.map((item) => (
+                      <li key={item.name}>
+                        <Link
+                          to={item.path}
+                          className="group flex min-h-[44px] items-start gap-3 py-1.5 text-dark-700 transition-colors hover:text-dark-950 dark:text-dark-200 dark:hover:text-white"
+                        >
+                          <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${item.dot}`} aria-hidden="true" />
+                          <span>
+                            <span className="block font-medium">{item.name}</span>
+                            <span className="block text-sm text-subtle">{item.note}</span>
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h2 className="font-sans text-sm font-semibold text-dark-950 dark:text-white">Talk to us</h2>
+                  <ul className="mt-4 grid gap-2 text-dark-700 dark:text-dark-200">
+                    <li>
+                      <a href="mailto:techsl9181@gmail.com" className="link inline-flex min-h-[44px] items-center">
+                        techsl9181@gmail.com
+                      </a>
+                    </li>
+                    <li>
+                      <a href="tel:+233534555395" className="inline-flex min-h-[44px] items-center hover:text-dark-950 dark:hover:text-white">
+                        +233 53 455 5395
+                      </a>
+                    </li>
+                    <li className="text-muted">Unity Hall Street, Kumasi, Ghana</li>
+                  </ul>
+                  <Button to="/contact" size="lg" className="mt-8 w-full sm:hidden">
+                    Start a project
+                  </Button>
+                </div>
+              </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
