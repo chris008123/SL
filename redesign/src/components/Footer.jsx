@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Github, Twitter, Linkedin, Instagram, Mail, Phone, MapPin } from 'lucide-react'
 import NewsletterSubscribe from './NewsletterSubscribe'
 import Button from './ui/Button'
@@ -30,32 +30,41 @@ const socialLinks = [
 
 export default function Footer() {
   const year = new Date().getFullYear()
+  // Home ends with its own call to action, so the footer skips this one there.
+  const isHome = useLocation().pathname === '/'
 
   return (
-    <footer className="relative border-t hairline bg-[rgb(var(--surface))]">
-      {/* Closing call to action */}
-      <div className="container-custom grid gap-10 py-20 md:py-28 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-        <div>
-          <SplitHeading
-            as="p"
-            className="font-display text-display-md font-semibold text-dark-950 dark:text-white md:text-display-lg lg:text-display-xl"
-          >
-            Have an idea? Let&apos;s build it together.
-          </SplitHeading>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button to="/contact" size="lg" magnetic>
-              Start a project
-            </Button>
-            <Button href="mailto:techsl9181@gmail.com" variant="secondary" size="lg">
-              <Mail className="h-5 w-5" aria-hidden="true" />
-              Email us
-            </Button>
+    <footer className="relative z-10 border-t hairline bg-[rgb(var(--surface))]">
+      {/* Closing call to action (not on Home, which ends with its own) */}
+      <div className={`container-custom grid gap-10 py-20 md:py-28 lg:items-end ${isHome ? 'lg:grid-cols-[1fr_1fr]' : 'lg:grid-cols-[1.4fr_1fr]'}`}>
+        {isHome ? (
+          <div>
+            <p className="font-display text-display-sm font-semibold text-dark-950 dark:text-white">Get our newsletter</p>
+            <p className="mt-3 max-w-md text-muted">Short notes on what we are building and what we learn. About once a month.</p>
           </div>
-        </div>
+        ) : (
+          <div>
+            <SplitHeading
+              as="p"
+              className="font-display text-display-md font-semibold text-dark-950 dark:text-white md:text-display-lg lg:text-display-xl"
+            >
+              Have an idea? Let&apos;s build it together.
+            </SplitHeading>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button to="/contact" size="lg" magnetic>
+                Start a project
+              </Button>
+              <Button href="mailto:techsl9181@gmail.com" variant="secondary" size="lg">
+                <Mail className="h-5 w-5" aria-hidden="true" />
+                Email us
+              </Button>
+            </div>
+          </div>
+        )}
         <div className="card p-6 md:p-8">
           <NewsletterSubscribe
-            title="Get our newsletter"
-            description="Short notes on what we are building and what we learn. About once a month."
+            title={isHome ? 'Subscribe' : 'Get our newsletter'}
+            description={isHome ? 'Enter your email and we will send the next issue.' : 'Short notes on what we are building and what we learn. About once a month.'}
             source="footer"
             variant="minimal"
           />

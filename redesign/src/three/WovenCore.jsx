@@ -97,8 +97,8 @@ function Thread({ index, quality, dark, states }) {
   const haloRef = useRef()
   const pointsRef = useRef()
 
-  const geometry = useMemo(() => threadGeometry(index, 0.016), [index])
-  const halo = useMemo(() => threadGeometry(index, 0.055), [index])
+  const geometry = useMemo(() => threadGeometry(index, 0.011), [index])
+  const halo = useMemo(() => threadGeometry(index, 0.034), [index])
   const particles = useMemo(() => threadParticles(index, quality.particles), [index, quality.particles])
 
   const pointsUniforms = useMemo(
@@ -147,8 +147,8 @@ function Thread({ index, quality, dark, states }) {
     haloRef.current.morphTargetInfluences[0] = morph
 
     meshRef.current.material.opacity = 0.25 + 0.75 * w
-    meshRef.current.material.emissiveIntensity = (dark ? 1.15 : 0.45) * (0.35 + 0.65 * w) * (1 + s.glow * 0.5)
-    haloRef.current.material.opacity = (dark ? 0.16 : 0.08) * w * (1 + s.glow)
+    meshRef.current.material.emissiveIntensity = (dark ? 0.55 : 0.25) * (0.35 + 0.65 * w) * (1 + s.glow * 0.6)
+    haloRef.current.material.opacity = (dark ? 0.13 : 0.07) * w * (1 + s.glow)
 
     const u = pointsRef.current.material.uniforms
     u.uTime.value = state.clock.elapsedTime

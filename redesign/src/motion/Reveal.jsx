@@ -6,6 +6,7 @@ import { prefersReducedMotion } from './useReducedMotion'
  * Reveals content once, as it scrolls into view.
  * Use it on a group (a heading block, a grid) rather than on every card:
  * with `stagger`, the group's direct children (or `selector` matches) arrive in turn.
+ * `immediate` plays it on load instead (for content that starts on screen, like a hero).
  */
 export default function Reveal({
   as: Tag = 'div',
@@ -19,6 +20,7 @@ export default function Reveal({
   stagger = 0,
   selector,
   start = 'top 85%',
+  immediate = false,
   ...rest
 }) {
   const ref = useRef(null)
@@ -38,7 +40,7 @@ export default function Reveal({
         stagger,
         ease: 'power3.out',
         clearProps: 'transform,opacity,visibility',
-        scrollTrigger: { trigger: el, start, once: true },
+        scrollTrigger: immediate ? undefined : { trigger: el, start, once: true },
       })
     },
     { scope: ref },

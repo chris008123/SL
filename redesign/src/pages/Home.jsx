@@ -1,614 +1,647 @@
-import { motion } from 'framer-motion'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { 
-  ArrowRight, Code, Cloud, Shield, Cpu, BarChart3, Users, Globe, Zap,
-  CheckCircle, Star, Play, ChevronRight 
-} from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Star } from 'lucide-react'
+import { useTheme } from '../context/ThemeContext'
+import { gsap, ScrollTrigger, useGSAP } from '../motion/gsap'
+import useReducedMotion from '../motion/useReducedMotion'
+import { useLenis } from '../motion/SmoothScroll'
+import SplitHeading from '../motion/SplitHeading'
+import Reveal from '../motion/Reveal'
+import CountUp from '../motion/CountUp'
+import TiltCard from '../motion/TiltCard'
+import Button from '../components/ui/Button'
 import SectionHeading from '../components/ui/SectionHeading'
-import Card from '../components/ui/Card'
-import HeroIllustration from '../components/HeroIllustration'
+import { sceneState, CHAPTERS } from '../three/sceneState'
+import { detectQuality } from '../three/quality'
+import CoreFallback from '../three/CoreFallback'
+import { featuredProject, showcaseProjects } from '../data/projects'
 
-// Animation variants
-const fadeInUp = {
-  initial: { opacity: 0, y: 30 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.6 }
-}
+const CoreCanvas = lazy(() => import('../three/CoreCanvas'))
 
-const staggerContainer = {
-  animate: {
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
-}
+// ── Content (from the current Home page) ─────────────────────────────
 
-// Trusted companies logos (placeholder)
-const trustedCompanies = [
-  { name: 'TechCorp', initial: 'TC' },
-  { name: 'InnovateLabs', initial: 'IL' },
-  { name: 'FutureScale', initial: 'FS' },
-  { name: 'CloudFirst', initial: 'CF' },
-  { name: 'DataDriven', initial: 'DD' },
-  { name: 'NextGen', initial: 'NG' },
-]
-
-// Services data
-const services = [
+const pillarServices = [
   {
-    icon: Code,
+    key: 'web',
+    id: 'web-dev',
+    short: 'Web & mobile',
     title: 'Web & Mobile Development',
+    more: 'More about web and mobile development',
     description: 'Custom applications built with modern frameworks for seamless user experiences across all devices.',
     features: ['React & Next.js', 'React Native', 'Progressive Web Apps', 'API Integration'],
-    color: 'bg-amber-500',       // warm amber — craft/build
+    dot: 'bg-web',
+    ink: 'text-web-ink dark:text-web-glow',
   },
   {
-    icon: Cpu,
+    key: 'ai',
+    id: 'ai-ml',
+    short: 'AI',
     title: 'AI & Machine Learning',
+    more: 'More about AI and machine learning',
     description: 'Intelligent solutions powered by advanced algorithms to automate and optimize your business processes.',
     features: ['Neural Networks', 'Natural Language Processing', 'Computer Vision', 'Predictive Analytics'],
-    color: 'bg-violet-600',      // deep violet — intelligence
+    dot: 'bg-ai',
+    ink: 'text-ai-ink dark:text-ai-glow',
   },
   {
-    icon: Cloud,
+    key: 'cloud',
+    id: 'cloud',
+    short: 'Cloud',
     title: 'Cloud Solutions',
+    more: 'More about cloud solutions',
     description: 'Scalable infrastructure and deployment strategies that grow with your business needs.',
     features: ['AWS & Azure', 'Serverless Architecture', 'DevOps & CI/CD', 'Containerization'],
-    color: 'bg-sky-500',         // sky blue — cloud
+    dot: 'bg-cloud',
+    ink: 'text-cloud-ink dark:text-cloud-glow',
   },
   {
-    icon: Shield,
+    key: 'security',
+    id: 'security',
+    short: 'Security',
     title: 'Cybersecurity',
+    more: 'More about cybersecurity',
     description: 'Comprehensive protection for your digital assets with enterprise-grade security measures.',
     features: ['Penetration Testing', 'Compliance Audits', 'Security Monitoring', 'Incident Response'],
-    color: 'bg-red-500',         // red — protection/alert
-  },
-  {
-    icon: BarChart3,
-    title: 'Data Analytics',
-    description: 'Transform raw data into actionable insights with advanced visualization and reporting tools.',
-    features: ['Business Intelligence', 'Real-time Dashboards', 'Data Warehousing', 'Predictive Modeling'],
-    color: 'bg-emerald-500',     // green — growth/data
-  },
-  {
-    icon: Globe,
-    title: 'Digital Transformation',
-    description: 'Modernize your operations with cutting-edge technology and strategic digital initiatives.',
-    features: ['Process Automation', 'Legacy Migration', 'Digital Strategy', 'Change Management'],
-    color: 'bg-orange-500',      // orange — momentum/change
+    dot: 'bg-security',
+    ink: 'text-security-ink dark:text-security-glow',
   },
 ]
 
-// Stats data
 const stats = [
-  { value: '50+', label: 'Projects Delivered' },
-  { value: '50+', label: 'Happy Clients' },
-  { value: '99.9%', label: 'Uptime SLA' },
-  { value: '24/7', label: 'Support Available' },
+  { value: '50+', label: 'Projects delivered' },
+  { value: '50+', label: 'Happy clients' },
+  { value: '5+', label: 'Years of experience' },
+  { value: '15+', label: 'Tech experts' },
 ]
 
-// Testimonials data
+const trustedCompanies = ['TechCorp', 'InnovateLabs', 'FutureScale', 'CloudFirst', 'DataDriven', 'NextGen']
+
+const whyItems = [
+  { title: 'Cutting-edge technology', desc: 'We use the latest frameworks and tools to deliver future-proof solutions.' },
+  { title: 'Agile development', desc: 'Iterative approach with regular demos and fast iterations to ensure your vision becomes reality.' },
+  { title: 'Scalable architecture', desc: 'Built to grow with your business, handling millions of users without breaking a sweat.' },
+  { title: '24/7 support', desc: 'Dedicated support team available around the clock to address any issues.' },
+  { title: 'Security first', desc: 'Enterprise-grade security built into every line of code we write.' },
+]
+
 const testimonials = [
   {
-    content: "SL transformed our digital presence with a stunning website and powerful AI features. Our conversion rates increased by 40% within the first month.",
+    content:
+      'SL transformed our digital presence with a stunning website and powerful AI features. Our conversion rates increased by 40% within the first month.',
     author: 'Sarah Chen',
     role: 'CEO, InnovateLabs',
     avatar: 'SC',
-    rating: 5,
   },
   {
-    content: "Their cloud solutions are exceptional. We scaled from 10k to 1M users seamlessly. The team is responsive, professional, and truly understands our needs.",
+    content:
+      'Their cloud solutions are exceptional. We scaled from 10k to 1M users seamlessly. The team is responsive, professional, and truly understands our needs.',
     author: 'Michael Rodriguez',
     role: 'CTO, ScaleUp Inc',
     avatar: 'MR',
-    rating: 5,
   },
   {
-    content: "The AI implementation they built for us automated 60% of our customer support. Incredible ROI and the team was a pleasure to work with.",
+    content:
+      'The AI implementation they built for us automated 60% of our customer support. Incredible ROI and the team was a pleasure to work with.',
     author: 'Emily Watson',
     role: 'VP Product, DataDriven',
     avatar: 'EW',
-    rating: 5,
   },
 ]
 
-// Products/Platforms data
-const products = [
-  {
-    name: 'CloudFlow',
-    description: 'Enterprise cloud management platform',
-    icon: Cloud,
-    color: 'from-blue-500 to-cyan-500',
-  },
-  {
-    name: 'AI Assistant',
-    description: 'Intelligent automation for your workflow',
-    icon: Cpu,
-    color: 'from-purple-500 to-pink-500',
-  },
-  {
-    name: 'DataSync Pro',
-    description: 'Real-time data synchronization',
-    icon: Zap,
-    color: 'from-yellow-500 to-orange-500',
-  },
-  {
-    name: 'Security Shield',
-    description: 'Advanced threat protection',
-    icon: Shield,
-    color: 'from-red-500 to-pink-500',
-  },
-]
+const workItems = [featuredProject, ...showcaseProjects.slice(0, 5)]
 
+// ── Pieces ───────────────────────────────────────────────────────────
+
+function WorkCard({ project }) {
+  const live = project.liveUrl && project.liveUrl !== '#'
+  return (
+    <TiltCard
+      as="article"
+      max={5}
+      className="card w-[82vw] shrink-0 snap-start overflow-hidden sm:w-[58vw] lg:w-[min(36rem,40vw)]"
+    >
+      <div className="aspect-[16/10] overflow-hidden bg-dark-100 dark:bg-dark-800">
+        <img
+          data-work-img
+          src={project.image}
+          alt={`${project.name} screens`}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full scale-[1.18] object-cover"
+        />
+      </div>
+      <div className="p-6 md:p-8">
+        <p className="text-sm text-subtle">{project.category}</p>
+        <h3 className="mt-1 text-2xl font-semibold text-dark-950 dark:text-white">{project.name}</h3>
+        <p className="mt-3 line-clamp-3 text-muted">{project.description}</p>
+        <ul className="mt-5 flex flex-wrap gap-2" aria-label="Built with">
+          {project.tech.map((t) => (
+            <li key={t} className="rounded-chip bg-dark-900/[0.05] px-2.5 py-1 text-xs font-medium text-dark-700 dark:bg-white/[0.07] dark:text-dark-200">
+              {t}
+            </li>
+          ))}
+        </ul>
+        {live ? (
+          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="link mt-6 inline-flex min-h-[44px] items-center gap-1.5">
+            Visit {project.name}
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+        ) : (
+          <p className="mt-6 flex min-h-[44px] items-center text-sm text-subtle">App store listing coming soon</p>
+        )}
+      </div>
+    </TiltCard>
+  )
+}
+
+// ── Page ─────────────────────────────────────────────────────────────
 
 export default function Home() {
+  const { darkMode } = useTheme()
+  const reduced = useReducedMotion()
+  const lenis = useLenis()
+  const [quality] = useState(detectQuality)
+  const use3D = !reduced && quality.tier !== 'static'
+  const [ready, setReady] = useState(false)
+  const [activePillar, setActivePillar] = useState(0)
+
+  const rootRef = useRef(null)
+  const canvasWrapRef = useRef(null)
+  const servicesTrigger = useRef(null)
+  const activeRef = useRef(0)
+
+  // Keep the scene in step with the theme, the screen shape and the pointer.
+  useEffect(() => {
+    sceneState.dark = darkMode
+  }, [darkMode])
+
+  useEffect(() => {
+    const onResize = () => {
+      sceneState.portrait = window.innerWidth < 1024 || window.innerHeight > window.innerWidth
+    }
+    const onPointer = (e) => {
+      sceneState.pointerX = (e.clientX / window.innerWidth) * 2 - 1
+      sceneState.pointerY = (e.clientY / window.innerHeight) * 2 - 1
+    }
+    onResize()
+    window.addEventListener('resize', onResize)
+    window.addEventListener('pointermove', onPointer, { passive: true })
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('pointermove', onPointer)
+      Object.assign(sceneState, { progress: 0, focus: -1, intro: 0, pointerX: 0, pointerY: 0 })
+    }
+  }, [])
+
+  // The one orchestrated moment: once the canvas exists, the threads weave in.
+  useEffect(() => {
+    if (!ready) return undefined
+    sceneState.intro = 0
+    const tween = gsap.to(sceneState, { intro: 1, duration: 2.8, ease: 'power2.inOut', delay: 0.1 })
+    return () => tween.kill()
+  }, [ready])
+
+  useGSAP(
+    () => {
+      const root = rootRef.current
+      const q = (sel) => root.querySelector(sel)
+      const qa = (sel) => gsap.utils.toArray(root.querySelectorAll(sel))
+      const mm = gsap.matchMedia()
+
+      mm.add(
+        {
+          desktop: '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+          mobile: '(max-width: 1023px) and (prefers-reduced-motion: no-preference)',
+        },
+        (ctx) => {
+          const { desktop } = ctx.conditions
+
+          // Hero copy drifts up and fades a little as you leave it.
+          gsap.to(q('[data-hero-content]'), {
+            yPercent: -12,
+            opacity: 0.35,
+            ease: 'none',
+            scrollTrigger: { trigger: q('[data-chapter="hero"]'), start: 'top top', end: 'bottom top', scrub: true },
+          })
+
+          const panels = qa('[data-pillar-panel]')
+
+          if (desktop) {
+            // Services: pin the section and step through the four pillars.
+            gsap.set(q('[data-panels]'), { display: 'grid' })
+            gsap.set(panels, { gridArea: '1 / 1' })
+            gsap.set(q('[data-pillar-tabs]'), { display: 'flex' })
+            const tl = gsap.timeline({
+              defaults: { duration: 0.4, ease: 'power2.inOut' },
+              scrollTrigger: {
+                trigger: q('[data-pin="services"]'),
+                start: 'top top',
+                end: () => `+=${window.innerHeight * 3}`,
+                pin: true,
+                scrub: 0.6,
+                invalidateOnRefresh: true,
+                onUpdate: (self) => {
+                  sceneState.focus = self.progress * 3 + 0.5
+                  const idx = Math.min(3, Math.round(self.progress * 3))
+                  if (idx !== activeRef.current) {
+                    activeRef.current = idx
+                    setActivePillar(idx)
+                  }
+                },
+              },
+            })
+            for (let k = 1; k < 4; k++) {
+              tl.to(panels[k - 1], { autoAlpha: 0, y: -40 }, k - 0.7).fromTo(
+                panels[k],
+                { autoAlpha: 0, y: 40 },
+                { autoAlpha: 1, y: 0 },
+                k - 0.5,
+              )
+            }
+            tl.set({}, {}, 3)
+            servicesTrigger.current = tl.scrollTrigger
+
+            // Work: pin and slide the projects sideways; images drift inside their frames.
+            const track = q('[data-work-track]')
+            const distance = () => Math.max(0, track.offsetWidth - window.innerWidth)
+            const slide = gsap.to(track, {
+              x: () => -distance(),
+              ease: 'none',
+              scrollTrigger: {
+                trigger: q('[data-pin="work"]'),
+                start: 'top top',
+                end: () => `+=${distance()}`,
+                pin: true,
+                scrub: 0.8,
+                invalidateOnRefresh: true,
+              },
+            })
+            qa('[data-work-img]').forEach((img) => {
+              gsap.fromTo(
+                img,
+                { xPercent: -7 },
+                {
+                  xPercent: 7,
+                  ease: 'none',
+                  scrollTrigger: { trigger: img, containerAnimation: slide, start: 'left right', end: 'right left', scrub: true },
+                },
+              )
+            })
+
+            // Testimonials drift sideways as the section passes.
+            const row = q('[data-voices-row]')
+            gsap.fromTo(
+              row,
+              { x: () => window.innerWidth * 0.12 },
+              {
+                x: () => -(row.offsetWidth - window.innerWidth * 0.88),
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: q('[data-chapter="voices"]'),
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              },
+            )
+          } else {
+            // Phones: panels stack; whichever is in view lights its thread.
+            panels.forEach((panel, i) => {
+              ScrollTrigger.create({
+                trigger: panel,
+                start: 'top 65%',
+                end: 'bottom 35%',
+                onToggle: (self) => {
+                  if (self.isActive) sceneState.focus = i + 0.5
+                },
+              })
+            })
+          }
+
+          // Scroll progress through each chapter drives the 3D pose.
+          CHAPTERS.forEach((name, i) => {
+            ScrollTrigger.create({
+              trigger: q(`[data-chapter="${name}"]`),
+              start: i === 0 ? 'top top' : 'top center',
+              end: 'bottom center',
+              onUpdate: (self) => {
+                sceneState.progress = i + self.progress
+              },
+              onLeave: () => {
+                sceneState.progress = i + 1
+              },
+            })
+          })
+
+          // The canvas fades away as the footer arrives.
+          if (canvasWrapRef.current) {
+            gsap.fromTo(
+              canvasWrapRef.current,
+              { autoAlpha: 1 },
+              {
+                autoAlpha: 0,
+                ease: 'none',
+                scrollTrigger: { trigger: document.querySelector('footer'), start: 'top bottom', end: 'top 35%', scrub: true },
+              },
+            )
+          }
+
+          // Triggers made by child components were created before the pins: re-sort them.
+          ScrollTrigger.sort()
+          ScrollTrigger.refresh()
+        },
+      )
+    },
+    { scope: rootRef, dependencies: [use3D] },
+  )
+
+  const goToPillar = (i) => {
+    const st = servicesTrigger.current
+    if (!st) return
+    const y = st.start + ((st.end - st.start) * i) / 3
+    if (lenis) lenis.scrollTo(y, { duration: 1.2 })
+    else window.scrollTo({ top: y, behavior: 'smooth' })
+  }
+
   return (
-    <div className="min-h-screen">
-      {/* ── HERO ── */}
-      <section className="relative overflow-hidden bg-white dark:bg-dark-950 pt-16 lg:pt-20 pb-0 min-h-[calc(100vh-68px)] flex flex-col justify-center">
-        {/* Very subtle dot grid texture — matches the mockup's white bg */}
+    <div ref={rootRef} className="relative">
+      {use3D && (
         <div
-          className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-10"
-          style={{
-            backgroundImage: 'radial-gradient(circle, #c7d2fe 1px, transparent 1px)',
-            backgroundSize: '32px 32px',
-          }}
-        />
+          ref={canvasWrapRef}
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-0 z-0 transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}
+        >
+          <Suspense fallback={null}>
+            <CoreCanvas dark={darkMode} quality={quality} onReady={() => setReady(true)} />
+          </Suspense>
+        </div>
+      )}
 
-        <div className="container-custom relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 items-center gap-0">
-
-            {/* ── LEFT ── */}
-            <motion.div
-              initial="initial"
-              animate="animate"
-              variants={staggerContainer}
-              className="py-12 text-center lg:text-left"
-            >
-              
-
-              {/* Headline — matches mockup weight & size */}
-              <motion.h1
-                variants={fadeInUp}
-                className="font-bold leading-[1.06] tracking-tight mb-6 text-dark-900 dark:text-white"
-                style={{ fontSize: 'clamp(32px, 7vw, 68px)' }}
+      <div className="relative z-10">
+        {/* ── Hero ─────────────────────────────────────────── */}
+        <section data-chapter="hero" className="relative flex min-h-[100svh] items-end pb-20 pt-32 lg:items-center lg:pb-12">
+          {!use3D && (
+            <CoreFallback className="absolute left-1/2 top-[8%] h-[62vmin] w-[62vmin] -translate-x-1/2 opacity-90 lg:left-auto lg:right-[6%] lg:top-1/2 lg:h-[68vmin] lg:w-[68vmin] lg:translate-x-0 lg:-translate-y-1/2" />
+          )}
+          <div className="container-custom relative">
+            <div data-hero-content className="max-w-2xl">
+              <SplitHeading
+                as="h1"
+                immediate
+                delay={0.35}
+                className="text-[clamp(2.75rem,8.5vw,6rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-dark-950 dark:text-white"
               >
-                Build the Future<br />
-                with{' '}
-                <span className="shimmer-text">Innovative</span>
-                <br />
-                <span className="shimmer-text">Tech</span>
-              </motion.h1>
-
-              {/* Body */}
-              <motion.p
-                variants={fadeInUp}
-                className="text-base md:text-lg text-dark-500 dark:text-dark-400 mb-8 max-w-[420px] mx-auto lg:mx-0 leading-relaxed"
-              >
-                We craft cutting-edge software solutions that transform
-                businesses. From AI to cloud infrastructure, we deliver the
-                technology of tomorrow, today.
-              </motion.p>
-
-              {/* CTAs */}
-              <motion.div
-                variants={fadeInUp}
-                className="flex flex-col sm:flex-row items-center gap-3 justify-center lg:justify-start mb-10"
-              >
-                <Link
-                  to="/contact"
-                  className="btn-primary w-full sm:w-auto flex items-center justify-center gap-2"
-                >
-                  Get Started
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  to="/products"
-                  className="btn-secondary w-full sm:w-auto flex items-center justify-center gap-2"
-                >
-                  <Play className="w-4 h-4" />
-                  View Products
-                </Link>
-              </motion.div>
-
-              {/* Trust row */}
-              <motion.div
-                variants={fadeInUp}
-                className="flex flex-wrap items-center gap-6 justify-center lg:justify-start"
-              >
-                {['100% Satisfaction', 'NDA Protected', '24/7 Support'].map((t) => (
-                  <span key={t} className="flex items-center gap-1.5 text-sm text-dark-500 dark:text-dark-400">
-                    <CheckCircle className="w-4 h-4 text-primary-500 flex-shrink-0" />
+                Build the future with <span className="pillar-text">innovative tech</span>
+              </SplitHeading>
+              <Reveal as="p" immediate delay={0.75} y={20} className="mt-7 max-w-xl text-lead text-muted">
+                We craft cutting-edge software solutions that transform businesses. From AI to cloud infrastructure, we
+                deliver the technology of tomorrow, today.
+              </Reveal>
+              <Reveal immediate delay={0.9} y={20} className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <Button to="/contact" size="lg" magnetic>
+                  Start a project
+                  <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                </Button>
+                <Button to="/products" variant="secondary" size="lg">
+                  See our work
+                </Button>
+              </Reveal>
+              <Reveal as="ul" immediate delay={1.05} y={12} className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
+                {['100% satisfaction', 'NDA protected', '24/7 support'].map((t) => (
+                  <li key={t} className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-primary-700 dark:text-primary-300" aria-hidden="true" />
                     {t}
-                  </span>
+                  </li>
                 ))}
-              </motion.div>
-            </motion.div>
-
-            {/* ── MOBILE illustration — shown below text on small screens ── */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: 'easeOut', delay: 0.3 }}
-              className="lg:hidden flex items-center justify-center w-full pb-8"
-            >
-              <HeroIllustration
-                className="w-full object-contain"
-                style={{
-                  maxWidth: '420px',
-                  height: 'auto',
-                  filter: 'drop-shadow(0 12px 24px rgba(99,102,241,0.12))',
-                }}
-              />
-            </motion.div>
-
-            {/* ── RIGHT — illustration column ── */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, ease: 'easeOut', delay: 0.2 }}
-              className="relative hidden lg:flex items-center justify-center self-stretch"
-              style={{ minHeight: '520px' }}
-            >
-
-
-              {/* Illustration — enlarged, overflows column for bold background presence */}
-              <HeroIllustration
-                className="relative w-full object-contain"
-                style={{
-                  maxWidth: '1000px',
-                  width: '130%',
-                  height: 'auto',
-                  marginTop: '-80px',
-                  marginBottom: '-40px',
-                  marginRight: '0px',
-                  filter: 'drop-shadow(0 20px 40px rgba(99,102,241,0.15))',
-                }}
-              />
-
-              {/* ── Floating card: Web Development — top right — ORANGE ── */}
-              <motion.div
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute top-[8%] right-[0%] bg-white dark:bg-dark-900 rounded-2xl shadow-lg border border-dark-100 dark:border-dark-700 px-4 py-3 flex items-center gap-3 z-20"
-              >
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center flex-shrink-0">
-                  <Code className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-dark-900 dark:text-white leading-tight">Web Development</p>
-                  <p className="text-xs text-dark-400 dark:text-dark-500">React &amp; Node.js</p>
-                </div>
-              </motion.div>
-
-              {/* ── Floating card: AI Solutions — bottom left — BLUE ── */}
-              <motion.div
-                animate={{ y: [0, 10, 0] }}
-                transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-                className="absolute bottom-[18%] left-[0%] bg-white dark:bg-dark-900 rounded-2xl shadow-lg border border-dark-100 dark:border-dark-700 px-4 py-3 flex items-center gap-3 z-20"
-              >
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center flex-shrink-0">
-                  <Cpu className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-dark-900 dark:text-white leading-tight">AI Solutions</p>
-                  <p className="text-xs text-dark-400 dark:text-dark-500">Machine Learning</p>
-                </div>
-              </motion.div>
-
-              {/* ── Floating card: 500+ Projects — bottom right — GREEN ── */}
-              <motion.div
-                animate={{ y: [0, -9, 0] }}
-                transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-                className="absolute bottom-[8%] right-[0%] bg-white dark:bg-dark-900 rounded-2xl shadow-lg border border-dark-100 dark:border-dark-700 px-4 py-3 flex items-center gap-3 z-20"
-              >
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center flex-shrink-0">
-                  <Zap className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <p className="text-base font-bold text-dark-900 dark:text-white leading-tight">50+</p>
-                  <p className="text-xs text-dark-400 dark:text-dark-500">Projects Delivered</p>
-                </div>
-              </motion.div>
-
-            </motion.div>
-            {/* ── END RIGHT ── */}
-
+              </Reveal>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Stats Bar */}
-      <section className="py-10 border-y border-dark-100 dark:border-dark-800 bg-dark-50/40 dark:bg-dark-900/40">
-        <div className="container-custom">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
-            {[
-              { icon: Users,    value: '50+', label: 'Projects Delivered' },
-              { icon: Star,     value: '50+', label: 'Happy Clients' },
-              { icon: Zap,      value: '5+',  label: 'Years Experience' },
-              { icon: Shield,   value: '15+',  label: 'Tech Experts' },
-            ].map((item, index) => (
-              <motion.div
-                key={item.label}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="flex items-center gap-3 bg-white dark:bg-dark-900 rounded-2xl border border-dark-100 dark:border-dark-800 px-3 py-3 md:px-5 md:py-4"
-              >
-                <div className="w-11 h-11 rounded-xl bg-primary-50 dark:bg-primary-900/20 flex items-center justify-center flex-shrink-0">
-                  <item.icon className="w-5 h-5 text-primary-600 dark:text-primary-400" />
+        {/* ── Proof: numbers and names ─────────────────────── */}
+        <section data-chapter="proof" className="relative py-20 md:py-28">
+          <div className="container-custom">
+            <Reveal stagger={0.08} className="grid grid-cols-2 gap-y-10 border-y hairline py-10 lg:grid-cols-4">
+              {stats.map((s, i) => (
+                <div key={s.label} className={`px-1 lg:px-8 ${i > 0 ? 'lg:border-l hairline' : ''}`}>
+                  <CountUp value={s.value} className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-display-md" />
+                  <p className="mt-1 text-muted">{s.label}</p>
                 </div>
-                <div>
-                  <p className="text-2xl font-bold text-dark-900 dark:text-white leading-tight">{item.value}</p>
-                  <p className="text-xs text-dark-500 dark:text-dark-400">{item.label}</p>
-                </div>
-              </motion.div>
-            ))}
+              ))}
+            </Reveal>
+            <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:gap-10">
+              <p className="shrink-0 text-sm text-subtle">Trusted by teams at</p>
+              <Reveal as="ul" stagger={0.05} y={10} className="flex flex-wrap gap-x-8 gap-y-3">
+                {trustedCompanies.map((name) => (
+                  <li key={name} className="font-display text-lg font-medium text-dark-500 dark:text-dark-400">
+                    {name}
+                  </li>
+                ))}
+              </Reveal>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Trusted By Section */}
-      <section className="py-12 border-b border-dark-100 dark:border-dark-800">
-        <div className="container-custom">
-          <p className="text-center text-sm font-semibold text-dark-500 dark:text-dark-400 mb-8">
-            TRUSTED BY INNOVATIVE COMPANIES WORLDWIDE
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-8 md:gap-16">
-            {trustedCompanies.map((company, index) => (
-              <motion.div
-                key={company.name}
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="flex items-center space-x-2 text-dark-400 dark:text-dark-500"
-              >
-                <div className="w-10 h-10 rounded-lg bg-dark-100 dark:bg-dark-800 flex items-center justify-center font-bold text-dark-600 dark:text-dark-400">
-                  {company.initial}
-                </div>
-                <span className="font-semibold">{company.name}</span>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+        {/* ── Services: four pillars, one at a time ──────────── */}
+        <div data-chapter="services">
+          <section data-pin="services" className="relative lg:flex lg:h-screen lg:items-center">
+            <div className="container-custom grid py-20 md:py-28 lg:grid-cols-2 lg:py-0">
+              <div>
+                <SectionHeading
+                  title="Comprehensive tech solutions"
+                  subtitle="End-to-end development services tailored to your unique business requirements."
+                  className="!mb-10"
+                />
 
-      {/* Services Section */}
-      <section className="section-padding bg-dark-50/50 dark:bg-dark-900/50">
-        <div className="container-custom">
-          <SectionHeading 
-            badge="Our Services"
-            title="Comprehensive Tech Solutions"
-            subtitle="End-to-end development services tailored to your unique business requirements"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.map((service, index) => (
-              <Card key={service.title} hover={true} delay={index * 0.1}>
-                <div className={`w-14 h-14 rounded-xl ${service.color} flex items-center justify-center mb-6`}>
-                  <service.icon className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-dark-900 dark:text-white mb-3">
-                  {service.title}
-                </h3>
-                <p className="text-dark-600 dark:text-dark-400 mb-4">
-                  {service.description}
-                </p>
-                <ul className="space-y-2">
-                  {service.features.map((feature) => (
-                    <li key={feature} className="flex items-center text-sm text-dark-500 dark:text-dark-400">
-                      <CheckCircle className="w-4 h-4 text-primary-500 mr-2 flex-shrink-0" />
-                      {feature}
+                {/* Desktop: jump between pillars (shown only while the section is pinned) */}
+                <ol data-pillar-tabs className="mb-8 hidden flex-wrap gap-2" aria-label="Services">
+                  {pillarServices.map((p, i) => (
+                    <li key={p.key}>
+                      <button
+                        type="button"
+                        onClick={() => goToPillar(i)}
+                        aria-current={activePillar === i ? 'step' : undefined}
+                        className={`flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors ${
+                          activePillar === i
+                            ? 'bg-dark-900/[0.07] text-dark-950 dark:bg-white/10 dark:text-white'
+                            : 'text-dark-600 hover:text-dark-950 dark:text-dark-300 dark:hover:text-white'
+                        }`}
+                      >
+                        <span className={`h-2 w-2 rounded-full ${p.dot}`} aria-hidden="true" />
+                        {p.short}
+                      </button>
                     </li>
                   ))}
-                </ul>
-                <Link 
-                  to="/services" 
-                  className="inline-flex items-center mt-4 text-primary-600 dark:text-primary-400 font-semibold hover:underline"
-                >
-                  Learn More
-                  <ChevronRight className="w-4 h-4 ml-1" />
-                </Link>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
+                </ol>
 
-      {/* Stats Section */}
-      <section className="py-20 bg-dark-50 dark:bg-dark-950 border-y border-dark-100 dark:border-dark-800">
-        <div className="container-custom">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-            {[
-              { value: '50+',   label: 'Projects Delivered', accent: 'text-amber-400',  border: 'border-amber-500/30',  bg: 'bg-amber-500/10' },
-              { value: '50+',   label: 'Happy Clients',       accent: 'text-sky-400',    border: 'border-sky-500/30',    bg: 'bg-sky-500/10' },
-              { value: '99.9%', label: 'Uptime SLA',           accent: 'text-emerald-400',border: 'border-emerald-500/30',bg: 'bg-emerald-500/10' },
-              { value: '24/7',  label: 'Support Available',    accent: 'text-violet-400', border: 'border-violet-500/30', bg: 'bg-violet-500/10' },
-            ].map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className={`rounded-2xl border ${stat.border} ${stat.bg} px-6 py-8 text-center`}
-              >
-                <p className={`text-4xl md:text-5xl font-bold mb-2 ${stat.accent}`}>{stat.value}</p>
-                <p className="text-dark-400 text-sm">{stat.label}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Products Section */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <SectionHeading 
-            badge="Our Products"
-            title="Powerful Platforms"
-            subtitle="Industry-leading products built on cutting-edge technology"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {products.map((product, index) => (
-              <motion.div
-                key={product.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                whileHover={{ y: -5 }}
-                className="group relative bg-white dark:bg-dark-900 rounded-2xl p-8 shadow-lg hover:shadow-2xl transition-all duration-300 border border-dark-100 dark:border-dark-800 overflow-hidden"
-              >
-                <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${product.color} opacity-10 rounded-full blur-2xl transform translate-x-10 -translate-y-10`} />
-                <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${product.color} flex items-center justify-center mb-6`}>
-                  <product.icon className="w-8 h-8 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-dark-900 dark:text-white mb-2">{product.name}</h3>
-                <p className="text-dark-600 dark:text-dark-400 mb-4">{product.description}</p>
-                <Link 
-                  to="/products" 
-                  className="inline-flex items-center text-primary-600 dark:text-primary-400 font-semibold group-hover:underline"
-                >
-                  Explore
-                  <ArrowRight className="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Why Choose Us Section */}
-      <section className="section-padding bg-dark-50/50 dark:bg-dark-900/50">
-        <div className="container-custom">
-          <div className="flex flex-col lg:flex-row items-center gap-16">
-            <div className="flex-1">
-              <SectionHeading 
-                badge="Why SL"
-                title="Building Tomorrow's Technology Today"
-                subtitle="We're not just developers – we're strategic partners invested in your success"
-                align="left"
-              />
-              <div className="space-y-6">
-                {[
-                  { title: 'Cutting-Edge Technology', desc: 'We use the latest frameworks and tools to deliver future-proof solutions.' },
-                  { title: 'Agile Development', desc: 'Iterative approach with regular demos and fast iterations to ensure your vision becomes reality.' },
-                  { title: 'Scalable Architecture', desc: 'Built to grow with your business, handling millions of users without breaking a sweat.' },
-                  { title: '24/7 Support', desc: 'Dedicated support team available around the clock to address any issues.' },
-                  { title: 'Security First', desc: 'Enterprise-grade security built into every line of code we write.' },
-                ].map((item, index) => (
-                  <motion.div 
-                    key={item.title}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex items-start"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0 mr-4">
-                      <CheckCircle className="w-5 h-5 text-primary-600 dark:text-primary-400" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-dark-900 dark:text-white mb-1">{item.title}</h4>
-                      <p className="text-dark-600 dark:text-dark-400">{item.desc}</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex-1 relative">
-              <div className="relative w-full aspect-square">
-                <div className="absolute inset-0 gradient-bg opacity-10 rounded-3xl transform rotate-3" />
-                <div className="absolute inset-0 bg-white dark:bg-dark-900 rounded-3xl shadow-2xl p-8">
-                  <div className="grid grid-cols-2 gap-4 h-full">
-                    <div className="shimmer-tile shimmer-tile-orange rounded-2xl flex items-center justify-center">
-                      <Code className="w-12 h-12 text-white" />
-                    </div>
-                    <div className="shimmer-tile shimmer-tile-blue rounded-2xl flex items-center justify-center">
-                      <Cpu className="w-12 h-12 text-white" />
-                    </div>
-                    <div className="shimmer-tile shimmer-tile-green rounded-2xl flex items-center justify-center">
-                      <Cloud className="w-12 h-12 text-white" />
-                    </div>
-                    <div className="shimmer-tile shimmer-tile-purple rounded-2xl flex items-center justify-center">
-                      <Shield className="w-12 h-12 text-white" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials Section */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <SectionHeading 
-            badge="Testimonials"
-            title="What Our Clients Say"
-            subtitle="Don't just take our word for it – hear from the companies we've helped transform"
-          />
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {testimonials.map((testimonial, index) => (
-              <Card key={testimonial.author} delay={index * 0.1}>
-                <div className="flex mb-4">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 text-yellow-400 fill-current" />
+                <div data-panels className="grid gap-6">
+                  {pillarServices.map((p) => (
+                    <article key={p.key} data-pillar-panel className="card p-7 md:p-9">
+                      <p className={`flex items-center gap-2 text-sm font-semibold ${p.ink}`}>
+                        <span className={`h-2.5 w-2.5 rounded-full ${p.dot}`} aria-hidden="true" />
+                        {p.short}
+                      </p>
+                      <h3 className="mt-3 text-2xl font-semibold text-dark-950 dark:text-white md:text-3xl">{p.title}</h3>
+                      <p className="mt-3 text-muted">{p.description}</p>
+                      <ul className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {p.features.map((f) => (
+                          <li key={f} className="flex items-center gap-2 text-sm text-dark-700 dark:text-dark-200">
+                            <Check className={`h-4 w-4 shrink-0 ${p.ink}`} aria-hidden="true" />
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                      <Link to={`/services#${p.id}`} className="link mt-7 inline-flex min-h-[44px] items-center gap-1.5">
+                        {p.more}
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    </article>
                   ))}
                 </div>
-                <p className="text-dark-600 dark:text-dark-400 mb-6 italic">
-                  "{testimonial.content}"
-                </p>
-                <div className="flex items-center">
-                  <div className="w-12 h-12 rounded-full gradient-bg flex items-center justify-center text-white font-bold mr-4">
-                    {testimonial.avatar}
-                  </div>
-                  <div>
-                    <p className="font-semibold text-dark-900 dark:text-white">{testimonial.author}</p>
-                    <p className="text-sm text-dark-500 dark:text-dark-400">{testimonial.role}</p>
-                  </div>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* CTA Section */}
-      <section className="section-padding relative overflow-hidden">
-        <div className="absolute inset-0 gradient-bg opacity-5" />
-        <div className="container-custom relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-dark-900 dark:text-white mb-6">
-                Ready to Transform Your Business?
-              </h2>
-              <p className="text-lg md:text-xl text-dark-600 dark:text-dark-400 mb-8">
-                Let's build something extraordinary together. Schedule a free consultation with our experts.
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <Link to="/contact" className="btn-primary w-full sm:w-auto">
-                  Get Started
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Link>
-                <Link to="/about" className="btn-outline w-full sm:w-auto">
-                  Learn More About Us
+                <p className="mt-8 text-muted">
+                  We also help with data analytics and digital transformation.{' '}
+                  <Link to="/services" className="link">
+                    See all services
+                  </Link>
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* ── Work: real projects ──────────────────────────── */}
+        <div data-chapter="work">
+          <section data-pin="work" className="relative overflow-hidden lg:h-screen">
+            <div className="flex h-full flex-col justify-center py-20 md:py-28 lg:py-0">
+              <div className="container-custom mb-10 flex items-end justify-between gap-6">
+                <SectionHeading
+                  title="Recent work"
+                  subtitle="Products we have designed, built and shipped."
+                  className="!mb-0"
+                />
+                <Button to="/products" variant="secondary" className="hidden shrink-0 md:inline-flex">
+                  See all projects
+                </Button>
+              </div>
+              <div
+                data-work-track
+                className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:px-8 lg:w-max lg:snap-none lg:overflow-visible lg:px-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] lg:pb-0 [&::-webkit-scrollbar]:hidden"
+              >
+                {workItems.map((project) => (
+                  <WorkCard key={project.id} project={project} />
+                ))}
+                <Link
+                  to="/products"
+                  className="card group flex w-[70vw] shrink-0 snap-start flex-col justify-end p-8 sm:w-[40vw] lg:w-[22rem]"
+                >
+                  <span className="font-display text-display-sm font-semibold text-dark-950 dark:text-white">
+                    See every project
+                  </span>
+                  <span className="link mt-4 inline-flex items-center gap-1.5">
+                    Go to our work
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
                 </Link>
               </div>
-            </motion.div>
-          </div>
+            </div>
+          </section>
         </div>
-      </section>
+
+        {/* ── Why SL ─────────────────────────────────────────── */}
+        <section data-chapter="why" className="relative py-20 md:py-32">
+          <div className="container-custom grid lg:grid-cols-2">
+            <div className="hidden lg:block" aria-hidden="true" />
+            <div>
+              <SectionHeading
+                title="Building tomorrow's technology today"
+                subtitle="We're not just developers. We're strategic partners invested in your success."
+              />
+              <Reveal as="ul" stagger={0.07} y={18} className="divide-y border-y hairline [&>li]:border-dark-900/10 dark:[&>li]:border-white/10">
+                {whyItems.map((item) => (
+                  <li key={item.title} className="flex gap-4 py-5">
+                    <Check className="mt-1 h-5 w-5 shrink-0 text-primary-700 dark:text-primary-300" aria-hidden="true" />
+                    <div>
+                      <h3 className="font-sans text-base font-semibold text-dark-950 dark:text-white">{item.title}</h3>
+                      <p className="mt-1 text-muted">{item.desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </Reveal>
+              <div className="mt-10 grid grid-cols-2 gap-6">
+                <div>
+                  <CountUp value="99.9%" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white" />
+                  <p className="mt-1 text-muted">Uptime SLA</p>
+                </div>
+                <div>
+                  <CountUp value="24/7" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white" />
+                  <p className="mt-1 text-muted">Support available</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Voices: testimonials ───────────────────────────── */}
+        <section data-chapter="voices" className="relative overflow-hidden py-20 md:py-32">
+          <div className="container-custom">
+            <SectionHeading
+              title="What our clients say"
+              subtitle="Don't just take our word for it. Hear from the companies we've helped transform."
+            />
+          </div>
+          <div data-voices-row className="flex flex-col gap-6 px-5 sm:px-8 lg:w-max lg:flex-row lg:px-0">
+            {testimonials.map((t) => (
+              <figure key={t.author} className="card flex flex-col p-7 md:p-9 lg:w-[34rem]">
+                <div className="flex gap-1" role="img" aria-label="Rated 5 out of 5">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <Star key={i} className="h-4 w-4 fill-current text-amber-500 dark:text-amber-400" aria-hidden="true" />
+                  ))}
+                </div>
+                <blockquote className="mt-5 flex-1 font-display text-xl leading-snug text-dark-900 dark:text-dark-50 md:text-2xl">
+                  “{t.content}”
+                </blockquote>
+                <figcaption className="mt-8 flex items-center gap-4">
+                  <span className="gradient-bg grid h-11 w-11 place-items-center rounded-full text-sm font-semibold text-white" aria-hidden="true">
+                    {t.avatar}
+                  </span>
+                  <span>
+                    <span className="block font-semibold text-dark-950 dark:text-white">{t.author}</span>
+                    <span className="block text-sm text-subtle">{t.role}</span>
+                  </span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
+        {/* ── Closing call to action ─────────────────────────── */}
+        <section data-chapter="cta" className="relative flex min-h-[100svh] items-center py-24">
+          <div className="container-custom relative text-center">
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 -inset-y-16 -z-10 mx-auto max-w-4xl bg-[radial-gradient(closest-side,rgb(var(--surface)/0.86),rgb(var(--surface)/0))]"
+            />
+            <SplitHeading className="mx-auto max-w-4xl text-display-md font-semibold text-dark-950 dark:text-white md:text-display-xl">
+              Ready to transform your business?
+            </SplitHeading>
+            <Reveal as="p" delay={0.2} y={16} className="mx-auto mt-6 max-w-xl text-lead text-muted">
+              Let&apos;s build something extraordinary together. Schedule a free consultation with our experts.
+            </Reveal>
+            <Reveal delay={0.3} y={16} className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+              <Button to="/contact" size="lg" magnetic>
+                Start a project
+                <ArrowRight className="h-5 w-5" aria-hidden="true" />
+              </Button>
+              <Button to="/about" variant="secondary" size="lg">
+                Learn more about us
+              </Button>
+            </Reveal>
+          </div>
+        </section>
+      </div>
     </div>
   )
 }

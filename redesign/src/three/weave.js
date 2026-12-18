@@ -24,10 +24,10 @@ export class WeaveCurve extends THREE.Curve {
 
 // Woven ball: four loops at radius 1, crossing at different angles.
 const WEAVE = [
-  { waves: 5, amp: 0.42, phase: 0.0, tilt: [0.35, 0.0, 0.0] },
-  { waves: 6, amp: 0.38, phase: 1.3, tilt: [1.25, 0.9, 0.2] },
-  { waves: 5, amp: 0.45, phase: 2.1, tilt: [-0.9, 1.7, 0.6] },
-  { waves: 7, amp: 0.34, phase: 0.6, tilt: [2.2, -0.6, 1.1] },
+  { waves: 4, amp: 0.2, phase: 0.0, tilt: [0.35, 0.0, 0.0] },
+  { waves: 5, amp: 0.18, phase: 1.3, tilt: [1.25, 0.9, 0.2] },
+  { waves: 4, amp: 0.22, phase: 2.1, tilt: [-0.9, 1.7, 0.6] },
+  { waves: 5, amp: 0.17, phase: 0.6, tilt: [2.2, -0.6, 1.1] },
 ]
 
 // Unwound: four near-flat orbits at growing radii, each with its own tilt.

@@ -72,8 +72,8 @@ export function sampleKeyframes(progress, portrait, out = {}) {
 
 // The four pillars, in the order they appear everywhere on the site.
 export const PILLARS = [
-  { key: 'web', dark: '#fb923c', light: '#ea580c' },
-  { key: 'ai', dark: '#60a5fa', light: '#2563eb' },
-  { key: 'cloud', dark: '#4ade80', light: '#16a34a' },
-  { key: 'security', dark: '#c084fc', light: '#9333ea' },
+  { key: 'web', dark: '#f97316', light: '#ea580c' },
+  { key: 'ai', dark: '#3b82f6', light: '#2563eb' },
+  { key: 'cloud', dark: '#22c55e', light: '#16a34a' },
+  { key: 'security', dark: '#a855f7', light: '#9333ea' },
 ]

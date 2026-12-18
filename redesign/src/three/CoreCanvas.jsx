@@ -30,9 +30,9 @@ export default function CoreCanvas({ dark, quality, onReady }) {
         onIncline={() => setDpr((d) => Math.min(quality.dpr[1], +(d + 0.25).toFixed(2)))}
         onFallback={() => setDpr(1)}
       />
-      <ambientLight intensity={dark ? 0.35 : 0.9} />
-      <directionalLight position={[3, 4, 5]} intensity={dark ? 1.3 : 1.7} />
-      <directionalLight position={[-4, -2, -3]} intensity={0.6} color="#e879f9" />
+      <ambientLight intensity={dark ? 0.25 : 0.8} />
+      <directionalLight position={[3, 4, 5]} intensity={dark ? 0.9 : 1.4} />
+      <directionalLight position={[-4, -2, -3]} intensity={0.4} color="#e879f9" />
       <WovenCore dark={dark} quality={quality} />
     </Canvas>
   )
