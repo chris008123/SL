@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { sceneState, sampleKeyframes, PILLARS } from './sceneState'
+import { sceneState, sampleKeyframes, PILLARS, CAMERA_FAR } from './sceneState'
 import { threadGeometry, threadParticles, tubeIndexCount } from './weave'
 
 const damp = THREE.MathUtils.damp
+const FOV = 35 // must match the camera in CoreCanvas
 
 /* ── Core: a soft glass-like sphere lit from its rim, coloured by the four pillars ── */
 const coreVertex = /* glsl */ `
@@ -75,7 +76,7 @@ const pointsVertex = /* glsl */ `
     );
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = uSize * uPixelRatio * (0.5 + aRand) * (9.0 / -mv.z);
+    gl_PointSize = min(uSize * uPixelRatio * (0.5 + aRand) * (9.0 / -mv.z), 7.0 * uPixelRatio);
     vGather = 0.3 + 0.7 * k;
   }
 `
@@ -223,7 +224,7 @@ function Core({ dark, states }) {
     uniforms.uGlow.value = s.glow
     uniforms.uDim.value = s.dim * THREE.MathUtils.smoothstep(sceneState.intro, 0.15, 0.9)
     const breathe = 1 + Math.sin(state.clock.elapsedTime * 0.8) * 0.015
-    const size = (0.56 - s.spread * 0.08 + s.glow * 0.05) * breathe
+    const size = (0.56 - s.spread * 0.08 + s.glow * 0.05) * s.core * breathe
     ref.current.scale.setScalar(size)
   })
 
@@ -248,12 +249,14 @@ function Core({ dark, states }) {
  */
 export default function WovenCore({ dark, quality }) {
   const groupRef = useRef()
-  const viewport = useThree((s) => s.viewport)
+  const size = useThree((s) => s.size)
   const target = useMemo(() => ({}), [])
   const states = useRef({
-    x: 0.46,
+    x: 0,
     y: 0,
     scale: 1,
+    dolly: 0,
+    core: 1,
     spread: 0,
     rotY: 0,
     dim: 1,
@@ -269,20 +272,37 @@ export default function WovenCore({ dark, quality }) {
     const s = states.current
     const dt = Math.min(delta, 0.05)
     sampleKeyframes(sceneState.progress, sceneState.portrait, target)
-    for (const k of ['x', 'y', 'scale', 'spread', 'rotY', 'dim', 'glow', 'scatter']) {
+    for (const k of ['x', 'y', 'scale', 'dolly', 'core', 'spread', 'rotY', 'dim', 'glow', 'scatter']) {
       s[k] = damp(s[k], target[k], 3.2, dt)
     }
     s.focus = target.focus
     s.px = damp(s.px, sceneState.pointerX, 2.5, dt)
     s.py = damp(s.py, sceneState.pointerY, 2.5, dt)
 
-    // Size from the viewport so the ball reads the same on any screen.
-    const base = Math.min(viewport.height * 0.3, viewport.width * 0.21)
+    // Layout is measured at the resting camera, so flying in never moves the ball.
+    const viewH = 2 * CAMERA_FAR * Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+    const viewW = viewH * (size.width / size.height)
+    const base = Math.min(viewH * 0.3, viewW * 0.24)
+
     const g = groupRef.current
-    g.position.set((s.x * viewport.width) / 2, (s.y * viewport.height) / 2, 0)
+    g.position.set((s.x * viewW) / 2, (s.y * viewH) / 2, 0)
     g.scale.setScalar(base * s.scale * (0.85 + 0.15 * sceneState.intro))
     g.rotation.y = state.clock.elapsedTime * 0.06 + s.rotY + s.px * 0.3
     g.rotation.x = 0.18 + s.py * 0.18
+
+    // Camera dolly: the hero flies in through the threads, between them and the core, and back out.
+    // The inside stop is measured in ball radii, so it lands in the same place on any screen.
+    const cam = state.camera
+    const camZ = CAMERA_FAR + (base * s.scale * 0.9 - CAMERA_FAR) * s.dolly
+    // Tall screens see less sideways, so the lens widens more on the way in.
+    const fov = FOV + (size.width < size.height ? 40 : 25) * s.dolly
+    if (Math.abs(cam.fov - fov) > 0.01) {
+      cam.fov = fov
+      cam.updateProjectionMatrix()
+    }
+    const near = camZ / CAMERA_FAR
+    cam.position.set(s.px * 0.25 * near, -s.py * 0.15 * near, camZ)
+    cam.lookAt(g.position.x * 0.35, g.position.y * 0.35, 0)
   })
 
   return (
