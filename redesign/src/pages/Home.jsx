@@ -110,6 +110,9 @@ const testimonials = [
 
 const workItems = [featuredProject, ...showcaseProjects.slice(0, 5)]
 
+// The two halves part as you scroll into the core.
+const heroLines = ['We build the software', 'your business runs on.']
+
 // ── Pieces ───────────────────────────────────────────────────────────
 
 function WorkCard({ project }) {
@@ -152,6 +155,27 @@ function WorkCard({ project }) {
         )}
       </div>
     </TiltCard>
+  )
+}
+
+// The four pillars in their thread colours, so the words match what you see in 3D.
+function HeroStatement({ className = '', ...rest }) {
+  return (
+    <div className={className} {...rest}>
+      <div
+        aria-hidden="true"
+        className="absolute left-1/2 top-1/2 -z-10 h-[150%] w-[min(60rem,110vw)] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(var(--surface)/0.8),rgb(var(--surface)/0))]"
+      />
+      <p className="font-display text-[clamp(2.1rem,5.4vw,5rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-dark-950 dark:text-white">
+        <span className="text-web-ink dark:text-web-glow">Web</span>,{' '}
+        <span className="text-ai-ink dark:text-ai-glow">AI</span>,{' '}
+        <span className="text-cloud-ink dark:text-cloud-glow">cloud</span> and{' '}
+        <span className="text-security-ink dark:text-security-glow">security</span>.
+      </p>
+      <p className="mx-auto mt-5 max-w-lg text-lead text-muted">
+        One team handles all four, so your project is never passed between agencies.
+      </p>
+    </div>
   )
 }
 
@@ -209,6 +233,42 @@ export default function Home() {
       const qa = (sel) => gsap.utils.toArray(root.querySelectorAll(sel))
       const mm = gsap.matchMedia()
 
+      // Hero, any screen size. Kept apart from the breakpoint block below so a resize never replays the entrance.
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap
+          .timeline({ delay: 0.15 })
+          .from(qa('[data-hero-line-inner]'), { yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: 0.12 })
+          .from(qa('[data-hero-intro]'), { y: 24, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1 }, '-=0.7')
+
+        // Pinned for two screens of scrolling. Timeline units: 1 = a tenth of a screen.
+        // The 3D follows the same scroll through sceneState (fly-in ≈ 7–11, inside ≈ 11–15, pull back ≈ 15–21).
+        const statement = q('[data-hero-statement]')
+        const tl = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: q('[data-pin="hero"]'),
+            start: 'top top',
+            end: () => `+=${window.innerHeight * 2}`,
+            pin: true,
+            scrub: 0.6,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        })
+        tl.to(q('[data-hero-sub]'), { autoAlpha: 0, y: 40, duration: 3 }, 0.5)
+          .to(q('[data-hero-line="0"]'), { xPercent: -42, yPercent: -40, scale: 1.3, opacity: 0, duration: 7, ease: 'power1.in' }, 1)
+          .to(q('[data-hero-line="1"]'), { xPercent: 42, yPercent: 40, scale: 1.3, opacity: 0, duration: 7, ease: 'power1.in' }, 1)
+        if (statement) {
+          // Opacity only (not visibility), so screen readers can still reach the text.
+          tl.fromTo(statement, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 2.5, ease: 'power2.out' }, 9.5).to(
+            statement,
+            { opacity: 0, y: -30, duration: 2.5, ease: 'power2.in' },
+            15,
+          )
+        }
+        tl.set({}, {}, 20)
+      })
+
       mm.add(
         {
           desktop: '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
@@ -216,14 +276,6 @@ export default function Home() {
         },
         (ctx) => {
           const { desktop } = ctx.conditions
-
-          // Hero copy drifts up and fades a little as you leave it.
-          gsap.to(q('[data-hero-content]'), {
-            yPercent: -12,
-            opacity: 0.35,
-            ease: 'none',
-            scrollTrigger: { trigger: q('[data-chapter="hero"]'), start: 'top top', end: 'bottom top', scrub: true },
-          })
 
           const panels = qa('[data-pillar-panel]')
 
@@ -380,26 +432,36 @@ export default function Home() {
       )}
 
       <div className="relative z-10">
-        {/* ── Hero ─────────────────────────────────────────── */}
-        <section data-chapter="hero" className="relative flex min-h-[100svh] items-end pb-20 pt-32 lg:items-center lg:pb-12">
-          {!use3D && (
-            <CoreFallback className="absolute left-1/2 top-[8%] h-[62vmin] w-[62vmin] -translate-x-1/2 opacity-90 lg:left-auto lg:right-[6%] lg:top-1/2 lg:h-[68vmin] lg:w-[68vmin] lg:translate-x-0 lg:-translate-y-1/2" />
-          )}
-          <div className="container-custom relative">
-            <div data-hero-content className="max-w-2xl">
-              <SplitHeading
-                as="h1"
-                immediate
-                delay={0.35}
-                className="text-[clamp(2.75rem,8.5vw,6rem)] font-semibold leading-[0.95] tracking-[-0.04em] text-dark-950 dark:text-white"
-              >
-                Build the future with <span className="pillar-text">innovative tech</span>
-              </SplitHeading>
-              <Reveal as="p" immediate delay={0.75} y={20} className="mt-7 max-w-xl text-lead text-muted">
-                We craft cutting-edge software solutions that transform businesses. From AI to cloud infrastructure, we
-                deliver the technology of tomorrow, today.
-              </Reveal>
-              <Reveal immediate delay={0.9} y={20} className="mt-9 flex flex-col gap-3 sm:flex-row">
+        {/* ── Hero: one pinned shot. The headline parts and the camera flies into the core. ── */}
+        <div data-chapter="hero">
+          <section
+            data-pin="hero"
+            className="relative flex h-[100svh] min-h-[34rem] flex-col items-center justify-center overflow-hidden px-5 pt-16 text-center"
+          >
+            {!use3D && (
+              <CoreFallback className="pointer-events-none absolute left-1/2 top-1/2 h-[80vmin] w-[80vmin] -translate-x-1/2 -translate-y-1/2 opacity-50" />
+            )}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[70vmin] w-[120vmin] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(var(--surface)/0.55),rgb(var(--surface)/0))]"
+            />
+
+            <h1 className="font-display text-[clamp(2.6rem,7.4vw,8rem)] font-semibold leading-[0.92] tracking-[-0.05em] text-dark-950 dark:text-white">
+              {heroLines.map((line, i) => (
+                <span key={line} data-hero-line={i} className="block overflow-hidden pb-[0.08em]">
+                  <span data-hero-line-inner className="block">
+                    {line}
+                  </span>
+                </span>
+              ))}
+            </h1>
+
+            <div data-hero-sub className="mt-8 flex flex-col items-center md:mt-10">
+              <p data-hero-intro className="max-w-xl text-lead text-muted">
+                SL is a software team in Kumasi, Ghana. We design and build websites, mobile apps, AI tools and cloud
+                systems, and we keep them secure.
+              </p>
+              <div data-hero-intro className="mt-9 flex flex-col gap-3 sm:flex-row">
                 <Button to="/contact" size="lg" magnetic>
                   Start a project
                   <ArrowRight className="h-5 w-5" aria-hidden="true" />
@@ -407,18 +469,19 @@ export default function Home() {
                 <Button to="/products" variant="secondary" size="lg">
                   See our work
                 </Button>
-              </Reveal>
-              <Reveal as="ul" immediate delay={1.05} y={12} className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-                {['100% satisfaction', 'NDA protected', '24/7 support'].map((t) => (
-                  <li key={t} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-primary-700 dark:text-primary-300" aria-hidden="true" />
-                    {t}
-                  </li>
-                ))}
-              </Reveal>
+              </div>
             </div>
-          </div>
-        </section>
+
+            {/* Shown while the camera is inside the core */}
+            {!reduced && (
+              <HeroStatement
+                data-hero-statement
+                className="pointer-events-none absolute inset-x-5 top-1/2 -translate-y-1/2 opacity-0"
+              />
+            )}
+          </section>
+        </div>
+        {reduced && <HeroStatement className="container-custom relative py-20 text-center md:py-28" />}
 
         {/* ── Proof: numbers and names ─────────────────────── */}
         <section data-chapter="proof" className="relative py-20 md:py-28">

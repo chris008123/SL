@@ -22,6 +22,12 @@ export default function SmoothScroll({ children }) {
   const [lenis, setLenis] = useState(null)
   const { pathname, hash } = useLocation()
 
+  // Pinned, scroll-driven sections only make sense from the top, so a reload starts there
+  // instead of the browser restoring a spot in the middle of a pin.
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
+  }, [])
+
   useEffect(() => {
     if (reduced) return undefined
 
