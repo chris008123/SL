@@ -14,6 +14,7 @@ import SectionHeading from '../components/ui/SectionHeading'
 import { sceneState, CHAPTERS } from '../three/sceneState'
 import { detectQuality } from '../three/quality'
 import CoreFallback from '../three/CoreFallback'
+import AnimatedGradient from '../components/ui/AnimatedGradient'
 import { featuredProject, showcaseProjects } from '../data/projects'
 
 const CoreCanvas = lazy(() => import('../three/CoreCanvas'))
@@ -109,6 +110,25 @@ const testimonials = [
 ]
 
 const workItems = [featuredProject, ...showcaseProjects.slice(0, 5)]
+
+// Background behind the 3D: slow swirls of the brand's sky and fuchsia over the page colour.
+// Kept dark (or pale) enough that text and the four thread colours stay clear on top.
+const GRADIENT_BASE = {
+  preset: 'custom',
+  rotation: 0,
+  proportion: 38,
+  scale: 0.6,
+  speed: 14,
+  distortion: 5,
+  swirl: 55,
+  swirlIterations: 6,
+  softness: 100,
+  offset: -168,
+  shape: 'Checks',
+  shapeSize: 26,
+}
+const GRADIENT_DARK = { ...GRADIENT_BASE, color1: '#020617', color2: '#0b3654', color3: '#4a0d4f' }
+const GRADIENT_LIGHT = { ...GRADIENT_BASE, color1: '#f8fafc', color2: '#dcefff', color3: '#f8e3fc' }
 
 // Real, live projects named on the first screen, so the hero shows work and not only a mood.
 const liveWork = ['Miuzicly', 'Tutorly', 'RabiReigns']
@@ -424,15 +444,21 @@ export default function Home() {
 
   return (
     <div ref={rootRef} className="relative">
-      {use3D && (
-        <div
-          ref={canvasWrapRef}
-          aria-hidden="true"
-          className={`pointer-events-none fixed inset-0 z-0 transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}
-        >
-          <Suspense fallback={null}>
-            <CoreCanvas dark={darkMode} quality={quality} onReady={() => setReady(true)} />
-          </Suspense>
+      {/* Fixed stage behind the page: the animated gradient, with the 3D core in front of it */}
+      {quality.tier !== 'static' && (
+        <div ref={canvasWrapRef} aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+          <AnimatedGradient
+            config={darkMode ? GRADIENT_DARK : GRADIENT_LIGHT}
+            paused={reduced}
+            resolution={quality.tier === 'lite' ? 0.35 : 0.5}
+          />
+          {use3D && (
+            <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}>
+              <Suspense fallback={null}>
+                <CoreCanvas dark={darkMode} quality={quality} onReady={() => setReady(true)} />
+              </Suspense>
+            </div>
+          )}
         </div>
       )}
 
