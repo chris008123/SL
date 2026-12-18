@@ -1,26 +1,30 @@
-import { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import Navbar from './Navbar'
 import Footer from './Footer'
 import BackToTop from './BackToTop'
 
+/**
+ * Page frame. Each route fades in on arrival (opacity only: a transform here
+ * would break fixed 3D canvases and pinned sections inside the page).
+ */
 export default function Layout({ children }) {
-  const [scrolled, setScrolled] = useState(false)
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20)
-    }
-
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+  const { pathname } = useLocation()
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar scrolled={scrolled} />
-      <main className="flex-1">
+    <div className="flex min-h-screen flex-col">
+      <Navbar />
+      <motion.main
+        key={pathname}
+        id="main"
+        tabIndex={-1}
+        className="flex-1 outline-none"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      >
         {children}
-      </main>
+      </motion.main>
       <Footer />
       <BackToTop />
     </div>

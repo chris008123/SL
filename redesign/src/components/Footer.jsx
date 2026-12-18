@@ -1,149 +1,139 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { 
-  Github, Twitter, Linkedin, Instagram, Mail, Phone, MapPin,
-  ArrowRight, CheckCircle2, Loader2 
-} from 'lucide-react'
+import { Github, Twitter, Linkedin, Instagram, Mail, Phone, MapPin } from 'lucide-react'
 import NewsletterSubscribe from './NewsletterSubscribe'
+import Button from './ui/Button'
+import SplitHeading from '../motion/SplitHeading'
+import { pillars } from './Navbar'
 
 const footerLinks = {
   Company: [
-    { name: 'About Us', path: '/about' },
+    { name: 'About us', path: '/about' },
     { name: 'Careers', path: '/careers' },
     { name: 'Blog', path: '/blog' },
-    { name: 'Press', path: '/#' },
+    { name: 'Contact', path: '/contact' },
   ],
-  Services: [
-    { name: 'Web Development', path: '/services#web-dev' },
-    { name: 'AI & Machine Learning', path: '/services#ai-ml' },
-    { name: 'Cloud Solutions', path: '/services#cloud' },
-    { name: 'Cybersecurity', path: '/services#security' },
-  ],
+  Services: pillars.map(({ name, path, dot }) => ({ name, path, dot })),
   Products: [
+    { name: 'Our work', path: '/products' },
     { name: 'CloudFlow', path: '/products#cloudflow' },
     { name: 'AI Assistant', path: '/products#ai-assistant' },
-    { name: 'DataSync Pro', path: '/products#datasync' },
     { name: 'Security Shield', path: '/products#security' },
-  ],
-  Resources: [
-    { name: 'Documentation', path: '/docs' },
-    { name: 'API Reference', path: '/api' },
-    { name: 'Help Center', path: '/help' },
-    { name: 'Status', path: '/status' },
   ],
 }
 
-  const socialLinks = [
-    { name: 'GitHub', icon: Github, href: 'https://github.com/techsl9181-hue' },
-    { name: 'Twitter', icon: Twitter, href: 'https://x.com/TechSl72541/' },
-    { name: 'LinkedIn', icon: Linkedin, href: 'https://www.linkedin.com/in/tech-sl-954995405/' },
-    { name: 'Instagram', icon: Instagram, href: 'https://www.instagram.com/techsl9181/' },
-  ]
+const socialLinks = [
+  { name: 'GitHub', icon: Github, href: 'https://github.com/techsl9181-hue' },
+  { name: 'X (Twitter)', icon: Twitter, href: 'https://x.com/TechSl72541/' },
+  { name: 'LinkedIn', icon: Linkedin, href: 'https://www.linkedin.com/in/tech-sl-954995405/' },
+  { name: 'Instagram', icon: Instagram, href: 'https://www.instagram.com/techsl9181/' },
+]
 
 export default function Footer() {
-  return (
-    <footer className="bg-dark-900 dark:bg-dark-950 border-t border-dark-800">
-       {/* Newsletter Section */}
-       <div className="border-b border-dark-800">
-         <div className="container-custom py-12">
-           <NewsletterSubscribe
-             title="Stay Updated"
-             description="Get the latest tech insights and company updates delivered to your inbox."
-             source="footer"
-             variant="minimal"
-           />
-         </div>
-       </div>
+  const year = new Date().getFullYear()
 
-      {/* Main Footer */}
-      <div className="container-custom py-16">
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8">
-          {/* Brand Column */}
-          <div className="col-span-2 md:col-span-3 lg:col-span-2">
-            <Link to="/" className="flex items-center space-x-2 mb-6">
-              <div className="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center">
-                <span className="text-white font-bold text-xl">SL</span>
-              </div>
-              <span className="font-display font-bold text-xl text-white">
-                SL
-              </span>
+  return (
+    <footer className="relative border-t hairline bg-[rgb(var(--surface))]">
+      {/* Closing call to action */}
+      <div className="container-custom grid gap-10 py-20 md:py-28 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+        <div>
+          <SplitHeading
+            as="p"
+            className="font-display text-display-md font-semibold text-dark-950 dark:text-white md:text-display-lg lg:text-display-xl"
+          >
+            Have an idea? Let&apos;s build it together.
+          </SplitHeading>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button to="/contact" size="lg" magnetic>
+              Start a project
+            </Button>
+            <Button href="mailto:techsl9181@gmail.com" variant="secondary" size="lg">
+              <Mail className="h-5 w-5" aria-hidden="true" />
+              Email us
+            </Button>
+          </div>
+        </div>
+        <div className="card p-6 md:p-8">
+          <NewsletterSubscribe
+            title="Get our newsletter"
+            description="Short notes on what we are building and what we learn. About once a month."
+            source="footer"
+            variant="minimal"
+          />
+        </div>
+      </div>
+
+      <div className="container-custom border-t hairline py-14">
+        <div className="grid grid-cols-2 gap-10 md:grid-cols-4 lg:grid-cols-5">
+          <div className="col-span-2">
+            <Link to="/" className="inline-flex h-11 items-center gap-3" aria-label="SL home">
+              <img src="/favicon.svg" alt="" width="28" height="42" className="h-10 w-auto" />
+              <span className="font-display text-xl font-semibold text-dark-950 dark:text-white">SL</span>
             </Link>
-            <p className="text-dark-400 mb-6 max-w-sm">
-              Transforming businesses with cutting-edge AI, cloud solutions, and digital innovation. Build the future with us.
+            <p className="mt-4 max-w-sm text-muted">
+              Websites, apps, AI and secure cloud systems, built in Kumasi for clients in Ghana and abroad.
             </p>
-            
-             {/* Contact Info */}
-             <div className="space-y-3">
-                <a href="mailto:techsl9181@gmail.com" className="flex items-center space-x-2 text-dark-400 hover:text-primary-400 transition-colors duration-200">
-                  <Mail className="w-4 h-4" />
-                  <span>techsl9181@gmail.com</span>
+            <ul className="mt-6 space-y-1 text-sm">
+              <li>
+                <a href="mailto:techsl9181@gmail.com" className="flex min-h-[44px] items-center gap-3 text-muted hover:text-primary-700 dark:hover:text-primary-300">
+                  <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  techsl9181@gmail.com
                 </a>
-               <a href="tel:+233534555395,+233547645984" className="flex items-center space-x-2 text-dark-400 hover:text-primary-400 transition-colors duration-200">
-                 <Phone className="w-4 h-4" />
-                 <span>+233 53 455 5395, +233 54 764 5984</span>
-               </a>
-               <div className="flex items-center space-x-2 text-dark-400">
-                 <MapPin className="w-4 h-4" />
-                 <span>Unity Hall Street, Kumasi, Ghana</span>
-               </div>
-               <div className="pt-2">
-                 <Link to="/unsubscribe" className="text-sm text-dark-500 hover:text-primary-400 transition-colors">
-                   Unsubscribe from newsletter
-                 </Link>
-               </div>
-             </div>
+              </li>
+              <li className="flex min-h-[44px] flex-wrap items-center gap-x-3 text-muted">
+                <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <a href="tel:+233534555395" className="hover:text-primary-700 dark:hover:text-primary-300">+233 53 455 5395</a>
+                <span aria-hidden="true">/</span>
+                <a href="tel:+233547645984" className="hover:text-primary-700 dark:hover:text-primary-300">+233 54 764 5984</a>
+              </li>
+              <li className="flex min-h-[44px] items-center gap-3 text-muted">
+                <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Unity Hall Street, Kumasi, Ghana
+              </li>
+            </ul>
           </div>
 
-          {/* Links Columns */}
           {Object.entries(footerLinks).map(([category, links]) => (
-            <div key={category}>
-              <h4 className="font-semibold text-white mb-4">{category}</h4>
-              <ul className="space-y-3">
+            <nav key={category} aria-label={category}>
+              <h2 className="font-sans text-sm font-semibold text-dark-950 dark:text-white">{category}</h2>
+              <ul className="mt-3">
                 {links.map((link) => (
                   <li key={link.name}>
                     <Link
                       to={link.path}
-                      className="text-dark-400 hover:text-primary-400 transition-colors duration-200"
+                      className="flex min-h-[40px] items-center gap-2.5 text-sm text-muted transition-colors hover:text-dark-950 dark:hover:text-white"
                     >
+                      {link.dot && <span className={`h-1.5 w-1.5 rounded-full ${link.dot}`} aria-hidden="true" />}
                       {link.name}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           ))}
         </div>
 
-        {/* Bottom Section */}
-        <div className="mt-12 pt-8 border-t border-dark-800">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            {/* Copyright */}
-            <div className="flex flex-wrap items-center justify-center gap-2 text-dark-400 text-sm">
-              <span>© {new Date().getFullYear()} SL. All rights reserved.</span>
-              <span className="hidden md:inline">•</span>
-              <Link to="/privacy" className="hover:text-primary-400 transition-colors duration-200">Privacy</Link>
-              <span>•</span>
-              <Link to="/terms" className="hover:text-primary-400 transition-colors duration-200">Terms</Link>
-            </div>
-
-            {/* Social Links */}
-            <div className="flex items-center space-x-4">
-              {socialLinks.map((social) => (
-                <motion.a
-                  key={social.name}
+        <div className="mt-14 flex flex-col-reverse items-start justify-between gap-6 border-t hairline pt-8 md:flex-row md:items-center">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-subtle">
+            <span>© {year} SL. All rights reserved.</span>
+            <Link to="/privacy" className="hover:text-dark-950 dark:hover:text-white">Privacy</Link>
+            <Link to="/terms" className="hover:text-dark-950 dark:hover:text-white">Terms</Link>
+            <Link to="/unsubscribe" className="hover:text-dark-950 dark:hover:text-white">Unsubscribe</Link>
+          </div>
+          <ul className="flex items-center gap-1">
+            {socialLinks.map((social) => (
+              <li key={social.name}>
+                <a
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="p-2 rounded-lg bg-dark-800 text-dark-400 hover:text-white hover:bg-dark-700 transition-colors duration-200"
-                  aria-label={social.name}
+                  className="grid h-11 w-11 place-items-center rounded-full text-dark-600 transition-colors hover:bg-dark-900/5 hover:text-dark-950 dark:text-dark-300 dark:hover:bg-white/10 dark:hover:text-white"
+                  aria-label={`SL on ${social.name}`}
                 >
-                  <social.icon className="w-5 h-5" />
-                </motion.a>
-              ))}
-            </div>
-          </div>
+                  <social.icon className="h-5 w-5" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>

@@ -60,29 +60,31 @@ export default function NewsletterSubscribe({
     }
   }
 
-  // Styling variants
-  const containerClasses = variant === 'minimal' ? 'max-w-md mx-auto' : 'max-w-xl mx-auto text-center'
-  const headingClass = variant === 'minimal' ? 'text-xl font-semibold mb-2 text-white' : 'text-3xl font-bold mb-4 text-white'
-  const subtextClass = variant === 'minimal' ? 'text-sm text-gray-300 mb-4' : 'text-lg text-primary-100 mb-8'
+  // Styling variants. 'minimal' sits on a normal surface (footer card); 'default' on a dark or brand panel.
+  const containerClasses = variant === 'minimal' ? '' : 'max-w-xl mx-auto text-center'
+  const headingClass = variant === 'minimal'
+    ? 'font-display text-xl font-semibold mb-2 text-dark-950 dark:text-white'
+    : 'font-display text-3xl md:text-4xl font-semibold mb-4 text-white'
+  const subtextClass = variant === 'minimal' ? 'text-sm text-muted mb-5' : 'text-lg text-white/80 mb-8'
   const inputClass = variant === 'minimal'
-    ? 'flex-1 px-4 py-2 rounded-lg border border-dark-300 dark:border-dark-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500'
-    : 'flex-1 px-6 py-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white'
+    ? 'min-h-[48px] pl-5 pr-11 rounded-full bg-dark-900/[0.04] ring-1 ring-inset ring-dark-900/10 text-dark-950 placeholder:text-dark-500 dark:bg-white/5 dark:ring-white/15 dark:text-white dark:placeholder:text-dark-400 focus:outline-none focus:ring-2 focus:ring-primary-500'
+    : 'min-h-[52px] pl-6 pr-11 rounded-full bg-white/10 ring-1 ring-inset ring-white/25 text-white placeholder:text-white/60 focus:outline-none focus:ring-2 focus:ring-white'
   const buttonClass = variant === 'minimal'
-    ? 'px-6 py-2 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition disabled:opacity-50 whitespace-nowrap flex items-center justify-center'
-    : 'px-8 py-3 bg-white text-primary-600 rounded-lg font-semibold hover:bg-shadow-lg transition-shadow disabled:opacity-50 whitespace-nowrap flex items-center justify-center'
+    ? 'btn-primary whitespace-nowrap'
+    : 'btn whitespace-nowrap bg-white text-dark-950 hover:bg-white/90 min-h-[52px] px-8'
   const statusSuccessClass = variant === 'minimal'
-    ? 'mt-3 p-3 rounded-lg text-sm bg-green-100 border border-green-300 text-green-800'
-    : 'mt-4 p-4 rounded-lg text-sm bg-green-500/20 border border-green-400 text-green-100'
+    ? 'mt-3 rounded-2xl p-3 text-sm bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30'
+    : 'mt-4 rounded-2xl p-4 text-sm bg-emerald-500/20 ring-1 ring-emerald-300/60 text-white'
   const statusErrorClass = variant === 'minimal'
-    ? 'mt-3 p-3 rounded-lg text-sm bg-red-100 border border-red-300 text-red-800'
-    : 'mt-4 p-4 rounded-lg text-sm bg-red-500/20 border border-red-400 text-red-100'
+    ? 'mt-3 rounded-2xl p-3 text-sm bg-red-50 text-red-800 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/30'
+    : 'mt-4 rounded-2xl p-4 text-sm bg-red-500/20 ring-1 ring-red-300/60 text-white'
 
   return (
     <div className={containerClasses}>
       <h2 className={headingClass}>{title}</h2>
       <p className={subtextClass}>{description}</p>
 
-      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4">
+      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
         {/* Email Input */}
         <div className="flex-1 relative">
           <input
@@ -97,7 +99,7 @@ export default function NewsletterSubscribe({
             spellCheck={false}
             className={`w-full ${inputClass}`}
           />
-          <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+          <Mail className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-dark-400" aria-hidden="true" />
         </div>
 
         {/* Honeypot (invisible to humans) */}
@@ -121,12 +123,12 @@ export default function NewsletterSubscribe({
         >
           {loading ? (
             <>
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
               Subscribing...
             </>
           ) : (
             <>
-              <Send className="w-4 h-4 mr-2" />
+              <Send className="w-4 h-4" aria-hidden="true" />
               Subscribe
             </>
           )}
