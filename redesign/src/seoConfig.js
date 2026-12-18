@@ -64,6 +64,12 @@ export const ROUTE_SEO = {
     description: 'Unsubscribe from the SL newsletter.',
     noindex: true,
   },
+  // Internal design reference; kept out of search results.
+  '/styleguide': {
+    title: 'Styleguide | SL',
+    description: 'Design tokens and components for the SL website.',
+    noindex: true,
+  },
 }
 
 // Used for any URL that is not in ROUTE_SEO (a real "page not found").
