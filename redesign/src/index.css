@@ -152,6 +152,16 @@
     @apply font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-300;
   }
 
+  /* Form fields: 48px tall, a clear ring on focus, red ring when invalid. */
+  .field {
+    @apply block min-h-[48px] w-full rounded-xl bg-white px-4 py-3 text-base text-dark-950 ring-1 ring-dark-900/15
+      transition-shadow placeholder:text-dark-400 focus:outline-none focus:ring-2 focus:ring-primary-600
+      dark:bg-dark-900/70 dark:text-white dark:ring-white/15 dark:placeholder:text-dark-500 dark:focus:ring-primary-300;
+  }
+  .field[aria-invalid='true'] {
+    @apply ring-2 ring-red-600 dark:ring-red-400;
+  }
+
   /* Legacy decorative tiles from the current site, restyled to the pillar colours. */
   .shimmer-tile {
     @apply relative overflow-hidden;

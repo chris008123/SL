@@ -11,6 +11,7 @@ import { detectQuality } from '../three/quality'
 import CoreFallback from '../three/CoreFallback'
 import AnimatedGradient from '../components/ui/AnimatedGradient'
 import { featuredProject, showcaseProjects } from '../data/projects'
+import { contact } from '../data/contact'
 
 const CoreCanvas = lazy(() => import('../three/CoreCanvas'))
 
@@ -81,14 +82,6 @@ const steps = [
   { title: 'Testing', desc: 'We check quality and speed before anything goes live.' },
   { title: 'Launch', desc: 'We put it live and keep supporting it afterwards.' },
 ]
-
-// Same details as the Contact page.
-const contact = {
-  email: 'techsl9181@gmail.com',
-  phone: '+233 53 455 5395',
-  phoneHref: 'tel:+233534555395',
-  office: 'Unity Hall Street, Kumasi',
-}
 
 const workItems = [featuredProject, ...showcaseProjects.slice(0, 5)]
 
@@ -689,8 +682,8 @@ export default function Home() {
                 </a>
               </li>
               <li>
-                <a href={contact.phoneHref} className="link inline-flex min-h-[44px] items-center">
-                  {contact.phone}
+                <a href={contact.phones[0].href} className="link inline-flex min-h-[44px] items-center">
+                  {contact.phones[0].label}
                 </a>
               </li>
               <li className="flex min-h-[44px] items-center">{contact.office}</li>
