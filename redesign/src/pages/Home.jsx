@@ -1,16 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Check, Star } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { gsap, ScrollTrigger, useGSAP } from '../motion/gsap'
 import useReducedMotion from '../motion/useReducedMotion'
 import { useLenis } from '../motion/SmoothScroll'
-import SplitHeading from '../motion/SplitHeading'
-import Reveal from '../motion/Reveal'
-import CountUp from '../motion/CountUp'
-import TiltCard from '../motion/TiltCard'
 import Button from '../components/ui/Button'
-import SectionHeading from '../components/ui/SectionHeading'
 import { sceneState, CHAPTERS } from '../three/sceneState'
 import { detectQuality } from '../three/quality'
 import CoreFallback from '../three/CoreFallback'
@@ -19,17 +14,18 @@ import { featuredProject, showcaseProjects } from '../data/projects'
 
 const CoreCanvas = lazy(() => import('../three/CoreCanvas'))
 
-// ── Content (from the current Home page) ─────────────────────────────
+// ── Content ──────────────────────────────────────────────────────────
+// Facts come from the current site (Services, About and Contact pages), reworded plainly.
 
 const pillarServices = [
   {
     key: 'web',
     id: 'web-dev',
     short: 'Web & mobile',
-    title: 'Web & Mobile Development',
+    title: 'Websites and mobile apps',
     more: 'More about web and mobile development',
-    description: 'Custom applications built with modern frameworks for seamless user experiences across all devices.',
-    features: ['React & Next.js', 'React Native', 'Progressive Web Apps', 'API Integration'],
+    description: 'Websites, web apps and phone apps for Android and iPhone, built with React, Next.js and React Native.',
+    features: ['React and Next.js', 'React Native', 'Progressive web apps', 'API integration'],
     dot: 'bg-web',
     ink: 'text-web-ink dark:text-web-glow',
   },
@@ -37,10 +33,10 @@ const pillarServices = [
     key: 'ai',
     id: 'ai-ml',
     short: 'AI',
-    title: 'AI & Machine Learning',
+    title: 'AI and machine learning',
     more: 'More about AI and machine learning',
-    description: 'Intelligent solutions powered by advanced algorithms to automate and optimize your business processes.',
-    features: ['Neural Networks', 'Natural Language Processing', 'Computer Vision', 'Predictive Analytics'],
+    description: 'Software that reads text, recognises what is in pictures and forecasts from your data, to take routine work off your team.',
+    features: ['Neural networks', 'Natural language processing', 'Computer vision', 'Predictive analytics'],
     dot: 'bg-ai',
     ink: 'text-ai-ink dark:text-ai-glow',
   },
@@ -48,10 +44,10 @@ const pillarServices = [
     key: 'cloud',
     id: 'cloud',
     short: 'Cloud',
-    title: 'Cloud Solutions',
+    title: 'Cloud hosting',
     more: 'More about cloud solutions',
-    description: 'Scalable infrastructure and deployment strategies that grow with your business needs.',
-    features: ['AWS & Azure', 'Serverless Architecture', 'DevOps & CI/CD', 'Containerization'],
+    description: 'Hosting on AWS and Azure that grows with your business, with automatic testing and deployment so updates go out safely.',
+    features: ['AWS and Azure', 'Serverless architecture', 'DevOps and CI/CD', 'Containers'],
     dot: 'bg-cloud',
     ink: 'text-cloud-ink dark:text-cloud-glow',
   },
@@ -61,55 +57,44 @@ const pillarServices = [
     short: 'Security',
     title: 'Cybersecurity',
     more: 'More about cybersecurity',
-    description: 'Comprehensive protection for your digital assets with enterprise-grade security measures.',
-    features: ['Penetration Testing', 'Compliance Audits', 'Security Monitoring', 'Incident Response'],
+    description: 'We test your systems the way an attacker would, check them against the rules you must meet, and watch for trouble after launch.',
+    features: ['Penetration testing', 'Compliance audits', 'Security monitoring', 'Incident response'],
     dot: 'bg-security',
     ink: 'text-security-ink dark:text-security-glow',
   },
 ]
 
-const stats = [
-  { value: '50+', label: 'Projects delivered' },
-  { value: '50+', label: 'Happy clients' },
-  { value: '5+', label: 'Years of experience' },
-  { value: '15+', label: 'Tech experts' },
+const howWeWork = [
+  { title: 'Widely used tools', desc: 'We build with frameworks such as React, Next.js and React Native.' },
+  { title: 'Regular demos', desc: 'You see working software at each check-in and can change direction while it takes shape.' },
+  { title: 'Room to grow', desc: 'We plan each system so it can take on more users later without starting over.' },
+  { title: 'Support at any hour', desc: 'Our support team is available 24/7, and the systems we host have a 99.9% uptime SLA.' },
+  { title: 'Security from the start', desc: 'Security checks are part of every build, from the first line of code.' },
 ]
 
-const trustedCompanies = ['TechCorp', 'InnovateLabs', 'FutureScale', 'CloudFirst', 'DataDriven', 'NextGen']
-
-const whyItems = [
-  { title: 'Cutting-edge technology', desc: 'We use the latest frameworks and tools to deliver future-proof solutions.' },
-  { title: 'Agile development', desc: 'Iterative approach with regular demos and fast iterations to ensure your vision becomes reality.' },
-  { title: 'Scalable architecture', desc: 'Built to grow with your business, handling millions of users without breaking a sweat.' },
-  { title: '24/7 support', desc: 'Dedicated support team available around the clock to address any issues.' },
-  { title: 'Security first', desc: 'Enterprise-grade security built into every line of code we write.' },
+// The same six steps as the Services page.
+const steps = [
+  { title: 'Discovery', desc: 'We learn how your business works and what you need the software to do.' },
+  { title: 'Strategy', desc: 'We write a plan for the project and agree it with you.' },
+  { title: 'Design', desc: 'We design the screens, based on research with the people who will use them.' },
+  { title: 'Development', desc: 'We build it in short rounds and show you each one.' },
+  { title: 'Testing', desc: 'We check quality and speed before anything goes live.' },
+  { title: 'Launch', desc: 'We put it live and keep supporting it afterwards.' },
 ]
 
-const testimonials = [
-  {
-    content:
-      'SL transformed our digital presence with a stunning website and powerful AI features. Our conversion rates increased by 40% within the first month.',
-    author: 'Sarah Chen',
-    role: 'CEO, InnovateLabs',
-    avatar: 'SC',
-  },
-  {
-    content:
-      'Their cloud solutions are exceptional. We scaled from 10k to 1M users seamlessly. The team is responsive, professional, and truly understands our needs.',
-    author: 'Michael Rodriguez',
-    role: 'CTO, ScaleUp Inc',
-    avatar: 'MR',
-  },
-  {
-    content:
-      'The AI implementation they built for us automated 60% of our customer support. Incredible ROI and the team was a pleasure to work with.',
-    author: 'Emily Watson',
-    role: 'VP Product, DataDriven',
-    avatar: 'EW',
-  },
-]
+// Same details as the Contact page.
+const contact = {
+  email: 'techsl9181@gmail.com',
+  phone: '+233 53 455 5395',
+  phoneHref: 'tel:+233534555395',
+  office: 'Unity Hall Street, Kumasi',
+}
 
 const workItems = [featuredProject, ...showcaseProjects.slice(0, 5)]
+
+// On phones the 3D sits behind the text, so text blocks get a soft backing there.
+const PHONE_PANEL = 'max-lg:rounded-3xl max-lg:bg-[rgb(var(--surface)/0.74)] max-lg:p-6 max-lg:backdrop-blur-sm'
+const listFormat = new Intl.ListFormat('en-GB', { type: 'conjunction' })
 
 // Background behind the 3D: slow swirls of the brand's sky and fuchsia over the page colour.
 // Kept dark (or pale) enough that text and the four service colours stay clear on top.
@@ -143,12 +128,8 @@ const heroLines = ['We build the software', 'your business runs on.']
 function WorkCard({ project }) {
   const live = project.liveUrl && project.liveUrl !== '#'
   return (
-    <TiltCard
-      as="article"
-      max={5}
-      className="card w-[82vw] shrink-0 snap-start overflow-hidden sm:w-[58vw] lg:w-[min(36rem,40vw)]"
-    >
-      <div className="aspect-[16/10] overflow-hidden bg-dark-100 dark:bg-dark-800">
+    <article className="w-[82vw] shrink-0 snap-start sm:w-[58vw] lg:w-[min(38rem,42vw)]">
+      <div className="aspect-[16/10] overflow-hidden rounded-[1.75rem] bg-dark-100 ring-1 ring-dark-900/10 dark:bg-dark-900 dark:ring-white/10">
         <img
           data-work-img
           src={project.image}
@@ -158,28 +139,24 @@ function WorkCard({ project }) {
           className="h-full w-full scale-[1.18] object-cover"
         />
       </div>
-      <div className="p-6 md:p-8">
-        <p className="text-sm text-subtle">{project.category}</p>
-        <h3 className="mt-1 text-2xl font-semibold text-dark-950 dark:text-white">{project.name}</h3>
-        <p className="mt-3 line-clamp-3 text-muted">{project.description}</p>
-        <ul className="mt-5 flex flex-wrap gap-2" aria-label="Built with">
-          {project.tech.map((t) => (
-            <li key={t} className="rounded-chip bg-dark-900/[0.05] px-2.5 py-1 text-xs font-medium text-dark-700 dark:bg-white/[0.07] dark:text-dark-200">
-              {t}
-            </li>
-          ))}
-        </ul>
-        {live ? (
-          <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="link mt-6 inline-flex min-h-[44px] items-center gap-1.5">
-            Visit {project.name}
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only">(opens in a new tab)</span>
-          </a>
-        ) : (
-          <p className="mt-6 flex min-h-[44px] items-center text-sm text-subtle">App store listing coming soon</p>
-        )}
+      <div className="mt-6 flex items-baseline justify-between gap-4">
+        <h3 className="font-display text-3xl font-semibold tracking-[-0.03em] text-dark-950 dark:text-white md:text-4xl">
+          {project.name}
+        </h3>
+        <p className="shrink-0 text-sm text-subtle">{project.category}</p>
       </div>
-    </TiltCard>
+      <p className="mt-3 line-clamp-2 max-w-xl text-muted">{project.description}</p>
+      <p className="mt-2 text-sm text-subtle">Built with {listFormat.format(project.tech)}</p>
+      {live ? (
+        <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="link mt-3 inline-flex min-h-[44px] items-center gap-1.5">
+          Visit {project.name}
+          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+      ) : (
+        <p className="mt-3 flex min-h-[44px] items-center text-sm text-subtle">App store listing coming soon</p>
+      )}
+    </article>
   )
 }
 
@@ -365,24 +342,6 @@ export default function Home() {
                 },
               )
             })
-
-            // Testimonials drift sideways as the section passes.
-            const row = q('[data-voices-row]')
-            gsap.fromTo(
-              row,
-              { x: () => window.innerWidth * 0.12 },
-              {
-                x: () => -(row.offsetWidth - window.innerWidth * 0.88),
-                ease: 'none',
-                scrollTrigger: {
-                  trigger: q('[data-chapter="voices"]'),
-                  start: 'top bottom',
-                  end: 'bottom top',
-                  scrub: true,
-                  invalidateOnRefresh: true,
-                },
-              },
-            )
           } else {
             // Phones: panels stack; whichever is in view picks the shape.
             panels.forEach((panel, i) => {
@@ -533,43 +492,30 @@ export default function Home() {
         </div>
         {reduced && <HeroStatement className="container-custom relative py-20 text-center md:py-28" />}
 
-        {/* ── Proof: numbers and names ─────────────────────── */}
-        <section data-chapter="proof" className="relative py-20 md:py-28">
+        {/* ── Proof: the numbers, said as a sentence, over a field of light ── */}
+        <section data-chapter="proof" aria-labelledby="proof-title" className="relative flex min-h-[100svh] items-start py-28 md:py-36">
           <div className="container-custom">
-            <Reveal stagger={0.08} className="grid grid-cols-2 gap-y-10 border-y hairline py-10 lg:grid-cols-4">
-              {stats.map((s, i) => (
-                <div key={s.label} className={`px-1 lg:px-8 ${i > 0 ? 'lg:border-l hairline' : ''}`}>
-                  <CountUp value={s.value} className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-display-md" />
-                  <p className="mt-1 text-muted">{s.label}</p>
-                </div>
-              ))}
-            </Reveal>
-            <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center md:gap-10">
-              <p className="shrink-0 text-sm text-subtle">Trusted by teams at</p>
-              <Reveal as="ul" stagger={0.05} y={10} className="flex flex-wrap gap-x-8 gap-y-3">
-                {trustedCompanies.map((name) => (
-                  <li key={name} className="font-display text-lg font-medium text-dark-500 dark:text-dark-400">
-                    {name}
-                  </li>
-                ))}
-              </Reveal>
-            </div>
+            <h2
+              id="proof-title"
+              className="max-w-[15ch] font-display text-[clamp(2.5rem,6.4vw,6.5rem)] font-semibold leading-[0.98] tracking-[-0.045em] text-dark-950 dark:text-white"
+            >
+              We have shipped 50+ projects for 50+ clients.
+            </h2>
+            <p className="mt-8 max-w-md text-lead text-muted">Every one of them built by the same team in Kumasi, Ghana.</p>
           </div>
         </section>
 
-        {/* ── Services: four pillars, one at a time ──────────── */}
+        {/* ── Services: four pillars, one at a time, each with its own shape ── */}
         <div data-chapter="services">
-          <section data-pin="services" className="relative lg:flex lg:h-screen lg:items-center">
-            <div className="container-custom grid py-20 md:py-28 lg:grid-cols-2 lg:py-0">
+          <section data-pin="services" aria-labelledby="services-title" className="relative lg:flex lg:h-screen lg:items-center">
+            <div className="container-custom grid py-24 md:py-32 lg:grid-cols-2 lg:py-0">
               <div>
-                <SectionHeading
-                  title="Comprehensive tech solutions"
-                  subtitle="End-to-end development services tailored to your unique business requirements."
-                  className="!mb-10"
-                />
+                <h2 id="services-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white">
+                  What we build
+                </h2>
 
                 {/* Desktop: jump between pillars (shown only while the section is pinned) */}
-                <ol data-pillar-tabs className="mb-8 hidden flex-wrap gap-2" aria-label="Services">
+                <ol data-pillar-tabs className="mt-5 hidden flex-wrap gap-1" aria-label="Services">
                   {pillarServices.map((p, i) => (
                     <li key={p.key}>
                       <button
@@ -589,33 +535,38 @@ export default function Home() {
                   ))}
                 </ol>
 
-                <div data-panels className="grid gap-6">
+                <div data-panels className="mt-10 grid gap-6 lg:mt-14">
                   {pillarServices.map((p) => (
-                    <article key={p.key} data-pillar-panel className="card p-7 md:p-9">
-                      <p className={`flex items-center gap-2 text-sm font-semibold ${p.ink}`}>
-                        <span className={`h-2.5 w-2.5 rounded-full ${p.dot}`} aria-hidden="true" />
-                        {p.short}
-                      </p>
-                      <h3 className="mt-3 text-2xl font-semibold text-dark-950 dark:text-white md:text-3xl">{p.title}</h3>
-                      <p className="mt-3 text-muted">{p.description}</p>
-                      <ul className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <article
+                      key={p.key}
+                      data-pillar-panel
+                      aria-labelledby={`pillar-${p.key}`}
+                      className={PHONE_PANEL}
+                    >
+                      <h3
+                        id={`pillar-${p.key}`}
+                        className={`font-display text-[clamp(2.1rem,4.2vw,4.25rem)] font-semibold leading-[1] tracking-[-0.04em] ${p.ink}`}
+                      >
+                        {p.title}
+                      </h3>
+                      <p className="mt-5 max-w-lg text-lead text-dark-700 dark:text-dark-200">{p.description}</p>
+                      <ul className="mt-7 grid max-w-lg grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2" aria-label="Includes">
                         {p.features.map((f) => (
-                          <li key={f} className="flex items-center gap-2 text-sm text-dark-700 dark:text-dark-200">
-                            <Check className={`h-4 w-4 shrink-0 ${p.ink}`} aria-hidden="true" />
+                          <li key={f} className="flex items-center gap-2.5 text-sm text-muted">
+                            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${p.dot}`} aria-hidden="true" />
                             {f}
                           </li>
                         ))}
                       </ul>
-                      <Link to={`/services#${p.id}`} className="link mt-7 inline-flex min-h-[44px] items-center gap-1.5">
+                      <Link to={`/services#${p.id}`} className="link mt-6 inline-flex min-h-[44px] items-center">
                         {p.more}
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                     </article>
                   ))}
                 </div>
 
-                <p className="mt-8 text-muted">
-                  We also help with data analytics and digital transformation.{' '}
+                <p className="mt-10 text-muted">
+                  We also do data analytics.{' '}
                   <Link to="/services" className="link">
                     See all services
                   </Link>
@@ -625,133 +576,125 @@ export default function Home() {
           </section>
         </div>
 
-        {/* ── Work: real projects ──────────────────────────── */}
+        {/* ── Work: real projects, sliding past ─────────────── */}
         <div data-chapter="work">
-          <section data-pin="work" className="relative overflow-hidden lg:h-screen">
-            <div className="flex h-full flex-col justify-center py-20 md:py-28 lg:py-0">
-              <div className="container-custom mb-10 flex items-end justify-between gap-6">
-                <SectionHeading
-                  title="Recent work"
-                  subtitle="Products we have designed, built and shipped."
-                  className="!mb-0"
-                />
+          <section data-pin="work" aria-labelledby="work-title" className="relative overflow-hidden lg:h-screen">
+            <div className="flex h-full flex-col justify-center py-24 md:py-32 lg:py-0">
+              <div className="container-custom mb-10 flex items-end justify-between gap-6 lg:mb-12">
+                <div>
+                  <h2 id="work-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-display-md">
+                    Recent work
+                  </h2>
+                  <p className="mt-3 max-w-md text-lead text-muted">Websites and apps we designed, built and launched.</p>
+                </div>
                 <Button to="/products" variant="secondary" className="hidden shrink-0 md:inline-flex">
                   See all projects
                 </Button>
               </div>
               <div
                 data-work-track
-                className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:px-8 lg:w-max lg:snap-none lg:overflow-visible lg:px-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] lg:pb-0 [&::-webkit-scrollbar]:hidden"
+                className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-4 [scrollbar-width:none] sm:px-8 lg:w-max lg:snap-none lg:gap-12 lg:overflow-visible lg:px-[max(2.5rem,calc((100vw-80rem)/2+2.5rem))] lg:pb-0 [&::-webkit-scrollbar]:hidden"
               >
                 {workItems.map((project) => (
                   <WorkCard key={project.id} project={project} />
                 ))}
-                <Link
-                  to="/products"
-                  className="card group flex w-[70vw] shrink-0 snap-start flex-col justify-end p-8 sm:w-[40vw] lg:w-[22rem]"
-                >
-                  <span className="font-display text-display-sm font-semibold text-dark-950 dark:text-white">
+                <div className="flex w-[70vw] shrink-0 snap-start flex-col justify-center sm:w-[40vw] lg:w-[22rem]">
+                  <Link
+                    to="/products"
+                    className="font-display text-display-sm font-semibold text-dark-950 underline decoration-dark-900/20 decoration-2 underline-offset-[0.2em] transition-colors hover:decoration-current dark:text-white dark:decoration-white/25"
+                  >
                     See every project
-                  </span>
-                  <span className="link mt-4 inline-flex items-center gap-1.5">
-                    Go to our work
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                  </span>
-                </Link>
+                  </Link>
+                </div>
               </div>
             </div>
           </section>
         </div>
 
-        {/* ── Why SL ─────────────────────────────────────────── */}
-        <section data-chapter="why" className="relative py-20 md:py-32">
-          <div className="container-custom grid lg:grid-cols-2">
+        {/* ── How we work, beside the helix ──────────────────── */}
+        <section data-chapter="why" aria-labelledby="why-title" className="relative flex min-h-[100svh] items-center py-24 md:py-32">
+          <div className="container-custom grid w-full lg:grid-cols-2">
             <div className="hidden lg:block" aria-hidden="true" />
             <div>
-              <SectionHeading
-                title="Building tomorrow's technology today"
-                subtitle="We're not just developers. We're strategic partners invested in your success."
-              />
-              <Reveal as="ul" stagger={0.07} y={18} className="divide-y border-y hairline [&>li]:border-dark-900/10 dark:[&>li]:border-white/10">
-                {whyItems.map((item) => (
-                  <li key={item.title} className="flex gap-4 py-5">
-                    <Check className="mt-1 h-5 w-5 shrink-0 text-primary-700 dark:text-primary-300" aria-hidden="true" />
-                    <div>
-                      <h3 className="font-sans text-base font-semibold text-dark-950 dark:text-white">{item.title}</h3>
-                      <p className="mt-1 text-muted">{item.desc}</p>
-                    </div>
-                  </li>
+              <h2 id="why-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-display-md">
+                How we work
+              </h2>
+              <dl className={`mt-10 grid gap-8 md:mt-12 ${PHONE_PANEL}`}>
+                {howWeWork.map((item) => (
+                  <div key={item.title}>
+                    <dt className="font-display text-xl font-semibold tracking-[-0.02em] text-dark-950 dark:text-white md:text-2xl">
+                      {item.title}
+                    </dt>
+                    <dd className="mt-2 max-w-lg text-muted">{item.desc}</dd>
+                  </div>
                 ))}
-              </Reveal>
-              <div className="mt-10 grid grid-cols-2 gap-6">
-                <div>
-                  <CountUp value="99.9%" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white" />
-                  <p className="mt-1 text-muted">Uptime SLA</p>
-                </div>
-                <div>
-                  <CountUp value="24/7" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white" />
-                  <p className="mt-1 text-muted">Support available</p>
-                </div>
-              </div>
+              </dl>
             </div>
           </div>
         </section>
 
-        {/* ── Voices: testimonials ───────────────────────────── */}
-        <section data-chapter="voices" className="relative overflow-hidden py-20 md:py-32">
+        {/* ── How a project runs: six steps, under the road of light ── */}
+        <section
+          data-chapter="process"
+          aria-labelledby="process-title"
+          className="relative flex min-h-[100svh] flex-col justify-between gap-[34svh] py-24 md:py-32 lg:gap-16"
+        >
           <div className="container-custom">
-            <SectionHeading
-              title="What our clients say"
-              subtitle="Don't just take our word for it. Hear from the companies we've helped transform."
-            />
+            <h2 id="process-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-display-md">
+              How a project runs
+            </h2>
+            <p className="mt-3 max-w-md text-lead text-muted">From the first conversation to launch, and support after it.</p>
           </div>
-          <div data-voices-row className="flex flex-col gap-6 px-5 sm:px-8 lg:w-max lg:flex-row lg:px-0">
-            {testimonials.map((t) => (
-              <figure key={t.author} className="card flex flex-col p-7 md:p-9 lg:w-[34rem]">
-                <div className="flex gap-1" role="img" aria-label="Rated 5 out of 5">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <Star key={i} className="h-4 w-4 fill-current text-amber-500 dark:text-amber-400" aria-hidden="true" />
-                  ))}
-                </div>
-                <blockquote className="mt-5 flex-1 font-display text-xl leading-snug text-dark-900 dark:text-dark-50 md:text-2xl">
-                  “{t.content}”
-                </blockquote>
-                <figcaption className="mt-8 flex items-center gap-4">
-                  <span className="gradient-bg grid h-11 w-11 place-items-center rounded-full text-sm font-semibold text-white" aria-hidden="true">
-                    {t.avatar}
-                  </span>
-                  <span>
-                    <span className="block font-semibold text-dark-950 dark:text-white">{t.author}</span>
-                    <span className="block text-sm text-subtle">{t.role}</span>
-                  </span>
-                </figcaption>
-              </figure>
-            ))}
+          <div className="container-custom">
+            <ol className={`grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-6 ${PHONE_PANEL}`}>
+              {steps.map((step, i) => (
+                <li key={step.title} className="border-t pt-5 hairline">
+                  <span className="font-display text-sm font-semibold tabular-nums text-subtle">{i + 1}</span>
+                  <h3 className="mt-1 font-display text-xl font-semibold tracking-[-0.02em] text-dark-950 dark:text-white">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-muted">{step.desc}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        {/* ── Closing call to action ─────────────────────────── */}
-        <section data-chapter="cta" className="relative flex min-h-[100svh] items-center py-24">
+        {/* ── Close: back to the orb, with the real ways to reach SL ── */}
+        <section data-chapter="cta" aria-labelledby="cta-title" className="relative flex min-h-[100svh] items-center py-24">
           <div className="container-custom relative text-center">
             <div
               aria-hidden="true"
               className="absolute inset-x-0 -inset-y-16 -z-10 mx-auto max-w-4xl bg-[radial-gradient(closest-side,rgb(var(--surface)/0.86),rgb(var(--surface)/0))]"
             />
-            <SplitHeading className="mx-auto max-w-4xl text-display-md font-semibold text-dark-950 dark:text-white md:text-display-xl">
-              Ready to transform your business?
-            </SplitHeading>
-            <Reveal as="p" delay={0.2} y={16} className="mx-auto mt-6 max-w-xl text-lead text-muted">
-              Let&apos;s build something extraordinary together. Schedule a free consultation with our experts.
-            </Reveal>
-            <Reveal delay={0.3} y={16} className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+            <h2
+              id="cta-title"
+              className="mx-auto max-w-[14ch] font-display text-[clamp(2.6rem,7vw,7rem)] font-semibold leading-[0.95] tracking-[-0.05em] text-dark-950 dark:text-white"
+            >
+              Tell us what you want to build.
+            </h2>
+            <p className="mx-auto mt-6 max-w-xl text-lead text-muted">
+              The first consultation is free. Describe your idea and we&apos;ll suggest how to build it.
+            </p>
+            <div className="mt-10 flex justify-center">
               <Button to="/contact" size="lg" magnetic>
                 Start a project
                 <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Button>
-              <Button to="/about" variant="secondary" size="lg">
-                Learn more about us
-              </Button>
-            </Reveal>
+            </div>
+            <ul aria-label="Contact details" className="mt-10 flex flex-col items-center justify-center gap-x-10 text-muted sm:flex-row">
+              <li>
+                <a href={`mailto:${contact.email}`} className="link inline-flex min-h-[44px] items-center">
+                  {contact.email}
+                </a>
+              </li>
+              <li>
+                <a href={contact.phoneHref} className="link inline-flex min-h-[44px] items-center">
+                  {contact.phone}
+                </a>
+              </li>
+              <li className="flex min-h-[44px] items-center">{contact.office}</li>
+            </ul>
           </div>
         </section>
       </div>
