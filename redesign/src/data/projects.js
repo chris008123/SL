@@ -6,17 +6,29 @@ export const featuredProject = {
   name: 'LodgeNest',
   category: 'Mobile App',
   description:
-    'Student housing for Ghana: students find and apply for hostel rooms, and managers run their hostels from the same app. Photos upload straight from the phone through signed Edge Functions, and a companion website covers marketing and support.',
-  tech: ['React Native', 'Expo', 'Supabase', 'Next.js'],
+    'Student housing for Ghana: students find hostels near campus, message managers and apply for a room, and managers run their hostels from the same app. Photos upload straight from the phone through signed Edge Functions.',
+  tech: ['React Native', 'Expo', 'Supabase', 'Cloudinary'],
   pillar: 'web',
-  image: '/images/projects/lodgenest.webp',
+  image: '/images/projects/lodgenest-app.webp',
   // The Products page shows these as small labelled tiles (the key is the label).
-  stats: { users: 'Students + managers', platform: 'iOS + Android', website: 'Next.js' },
-  liveUrl: 'https://lodge-nest-portfolio.vercel.app',
+  stats: { users: 'Students + managers', platform: 'iOS + Android', messaging: 'In-app' },
+  // Not in the app stores yet; point this at the store listing when live.
+  liveUrl: '#',
   caseStudyUrl: '#',
 }
 
 export const showcaseProjects = [
+  {
+    id: 'lodgenest-web',
+    name: 'LodgeNest Website',
+    category: 'Website',
+    description:
+      'The website for the LodgeNest app: how it works for students and hostel managers, privacy and support pages, and the admin portal for approving hostels and handling reports.',
+    tech: ['Next.js', 'Supabase', 'Vercel'],
+    image: '/images/projects/lodgenest-web.webp',
+    liveUrl: 'https://lodge-nest-portfolio.vercel.app',
+    caseStudyUrl: '#',
+  },
   {
     id: 'miuzicly',
     name: 'Miuzicly',
