@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import Button from '../components/ui/Button'
 import CoreFallback from '../three/CoreFallback'
@@ -55,7 +56,12 @@ const describe = (id, errors, hasHint = false) => ({
 })
 
 export default function Contact() {
-  const [data, setData] = useState(EMPTY)
+  // "Ask about" links on the Services page pass the service, e.g. /contact?service=Cybersecurity.
+  const [params] = useSearchParams()
+  const [data, setData] = useState(() => {
+    const asked = params.get('service')
+    return formServices.includes(asked) ? { ...EMPTY, service: asked } : EMPTY
+  })
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle') // idle | sending | sent | failed
   const [failure, setFailure] = useState('')

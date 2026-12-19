@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
@@ -21,6 +21,7 @@ export default function SmoothScroll({ children }) {
   const reduced = useReducedMotion()
   const [lenis, setLenis] = useState(null)
   const { pathname, hash } = useLocation()
+  const lastPath = useRef(null)
 
   // Pinned, scroll-driven sections only make sense from the top, so a reload starts there
   // instead of the browser restoring a spot in the middle of a pin.
@@ -62,7 +63,10 @@ export default function SmoothScroll({ children }) {
       }
     }
 
-    scrollTo(0, true)
+    // A new page starts at the top; a link to a spot on the same page scrolls straight there.
+    const samePage = lastPath.current === pathname
+    lastPath.current = pathname
+    if (!samePage) scrollTo(0, true)
 
     let frame
     if (hash) {
