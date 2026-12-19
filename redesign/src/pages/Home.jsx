@@ -116,7 +116,7 @@ const GRADIENT_DARK = { ...GRADIENT_BASE, color1: '#020617', color2: '#0b3654', 
 const GRADIENT_LIGHT = { ...GRADIENT_BASE, color1: '#f8fafc', color2: '#dcefff', color3: '#f8e3fc' }
 
 // Real, live projects named on the first screen, so the hero shows work and not only a mood.
-const liveWork = ['Miuzicly', 'Tutorly', 'RabiReigns']
+const liveWork = ['Miuzicly', 'Tutorly', 'Rabi Reigns']
   .map((name) => showcaseProjects.find((p) => p.name === name))
   .filter((p) => p && p.liveUrl && p.liveUrl !== '#')
 

@@ -2,17 +2,17 @@
 // Moved here unchanged from the Products page so both pages show the same work.
 
 export const featuredProject = {
-  id: 'sl-hub',
-  name: 'SL Hub',
+  id: 'lodgenest',
+  name: 'LodgeNest',
   category: 'Mobile App',
   description:
-    'A community platform for tech builders, built with a custom dark-themed UI system. Live stats, push notification infrastructure, notification/email digests, and a restricted admin panel keep the community informed and organized.',
-  tech: ['React Native', 'Expo Router', 'Supabase', 'Zustand'],
+    'Student housing for Ghana: students find and apply for hostel rooms, and managers run their hostels from the same app. Photos upload straight from the phone through signed Edge Functions, and a companion website covers marketing and support.',
+  tech: ['React Native', 'Expo', 'Supabase', 'Next.js'],
   pillar: 'web',
-  image: '/images/projects/sl-hub.webp',
-  stats: { builders: '2', uptime: '99.9%', build: '8 weeks' },
-  // No public web URL yet since this is a mobile app; point this at the store listing when live.
-  liveUrl: '#',
+  image: '/images/projects/lodgenest.webp',
+  // The Products page shows these as small labelled tiles (the key is the label).
+  stats: { users: 'Students + managers', platform: 'iOS + Android', website: 'Next.js' },
+  liveUrl: 'https://lodge-nest-portfolio.vercel.app',
   caseStudyUrl: '#',
 }
 
@@ -39,10 +39,10 @@ export const showcaseProjects = [
   },
   {
     id: 'rabi',
-    name: 'RabiReigns',
-    category: 'SaaS',
-    description: 'A web platform for real-time buying of products.',
-    tech: ['React', 'Supabase', 'TailwindCSS'],
+    name: 'Rabi Reigns',
+    category: 'Website',
+    description: 'Official website for Ghanaian recording artist Rabi Reigns: music, videos, tour dates and a newsletter, run from a private dashboard without code.',
+    tech: ['Next.js', 'MongoDB', 'Cloudinary', 'GSAP'],
     image: '/images/projects/rabi.webp',
     liveUrl: 'https://rabireigns.vercel.app',
     caseStudyUrl: '#',
@@ -109,13 +109,15 @@ export const showcaseProjects = [
     caseStudyUrl: '#',
   },
   {
-    id: 'lodgenest',
-    name: 'LodgeNest',
+    id: 'sl-hub',
+    name: 'SL Hub',
     category: 'Mobile App',
-    description: 'Student housing for Ghana: students find and apply for hostel rooms, and managers run their hostels from the same app.',
-    tech: ['React Native', 'Expo', 'Supabase', 'Next.js'],
-    image: '/images/projects/lodgenest.webp',
-    liveUrl: 'https://lodge-nest-portfolio.vercel.app',
+    description:
+      'A community platform for tech builders, built with a custom dark-themed UI system. Live stats, push notification infrastructure, notification/email digests, and a restricted admin panel keep the community informed and organized.',
+    tech: ['React Native', 'Expo Router', 'Supabase', 'Zustand'],
+    image: '/images/projects/sl-hub.webp',
+    // No public web URL yet since this is a mobile app; point this at the store listing when live.
+    liveUrl: '#',
     caseStudyUrl: '#',
   },
   {
