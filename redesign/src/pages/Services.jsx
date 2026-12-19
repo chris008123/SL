@@ -7,10 +7,10 @@ import { steps } from '../data/process'
 
 // The eight services, grouped under the four colours the whole site uses for web, AI, cloud and security.
 const PILLARS = [
-  { id: 'web', name: 'Websites and apps', ink: 'text-web-ink dark:text-web-glow', dot: 'bg-web' },
-  { id: 'ai', name: 'AI and data', ink: 'text-ai-ink dark:text-ai-glow', dot: 'bg-ai' },
-  { id: 'cloud', name: 'Cloud and backend', ink: 'text-cloud-ink dark:text-cloud-glow', dot: 'bg-cloud' },
-  { id: 'security', name: 'Security', ink: 'text-security-ink dark:text-security-glow', dot: 'bg-security' },
+  { id: 'web', name: 'Websites and apps', ink: 'text-web-ink dark:text-web-glow', inkWide: 'lg:text-web-ink lg:dark:text-web-glow', dot: 'bg-web' },
+  { id: 'ai', name: 'AI and data', ink: 'text-ai-ink dark:text-ai-glow', inkWide: 'lg:text-ai-ink lg:dark:text-ai-glow', dot: 'bg-ai' },
+  { id: 'cloud', name: 'Cloud and backend', ink: 'text-cloud-ink dark:text-cloud-glow', inkWide: 'lg:text-cloud-ink lg:dark:text-cloud-glow', dot: 'bg-cloud' },
+  { id: 'security', name: 'Security', ink: 'text-security-ink dark:text-security-glow', inkWide: 'lg:text-security-ink lg:dark:text-security-glow', dot: 'bg-security' },
 ]
 
 // `form` is the value the contact form's service list uses, so "Ask about" links can preselect it.
@@ -212,10 +212,9 @@ export default function Services() {
                           <Link
                             to={`#${s.id}`}
                             aria-current={current ? 'location' : undefined}
-                            className={`flex min-h-[44px] items-center border-l-2 pl-3 transition-colors lg:min-h-[40px] ${
-                              current
-                                ? `border-current font-semibold ${p.ink}`
-                                : 'border-transparent text-muted hover:text-dark-950 dark:hover:text-white'
+                            // The marker shows only on wide screens, where the list stays beside the text.
+                            className={`flex min-h-[44px] items-center border-l-2 border-transparent pl-3 text-muted transition-colors hover:text-dark-950 dark:hover:text-white lg:min-h-[40px] ${
+                              current ? `lg:border-current lg:font-semibold ${p.inkWide}` : ''
                             }`}
                           >
                             {s.title}
@@ -237,7 +236,7 @@ export default function Services() {
                 key={s.id}
                 id={s.id}
                 aria-labelledby={`${s.id}-title`}
-                className={`scroll-mt-28 py-14 md:py-20 ${i === 0 ? 'pt-0 md:pt-0' : 'hairline border-t'}`}
+                className={`py-14 md:py-20 ${i === 0 ? 'pt-0 md:pt-0' : 'hairline border-t'}`}
               >
                 <h2
                   id={`${s.id}-title`}
