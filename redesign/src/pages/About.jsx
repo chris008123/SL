@@ -20,15 +20,36 @@ const values = [
   { title: 'Collaboration', desc: 'We work as an extension of your team, and your project succeeding is our goal too.' },
 ]
 
-const team = [
-  { name: 'Chris Aidoo', role: 'Co-founder', initials: 'CA' },
-  { name: 'Michael Agyenim Boateng Anning', role: 'Co-founder', initials: 'MABA' },
-  { name: 'Siisi Botwe', role: 'Senior graphic designer', initials: 'SB', bio: 'Graphic designer with a background in fintech and healthcare technology.' },
-  { name: 'Tracy Baffoe', role: 'General secretary', initials: 'TB', bio: 'Runs meetings, company records and internal communication, and keeps the office working smoothly.' },
-  { name: 'Joe Tibuah', role: 'Data protection officer', initials: 'JT', bio: 'Leads compliance, building privacy into our digital services from the start.' },
-  { name: 'Kaf Makaty', role: 'Financial manager', initials: 'KM', bio: 'Corporate finance, with a background in fintech growth and capital management.' },
-  { name: 'Chris Appiah Jnr', role: 'Trading manager', initials: 'CAJ', bio: 'Market operations, with a background in high-frequency trading.' },
-  { name: 'Francis Amewoyi Walker', role: 'Junior developer', initials: 'FAW', bio: 'Software engineer working in Python and Django, focused on clean, efficient code.' },
+// Rows follow the company's hierarchy (set by the user on 2026-12-19): the founders,
+// then Fatimatu, Tracy and Kaf right below them, then everyone else.
+const teamRows = [
+  {
+    label: 'Founders',
+    cols: 'sm:grid-cols-2',
+    people: [
+      { name: 'Chris Aidoo', role: 'Co-founder', initials: 'CA' },
+      { name: 'Michael Agyenim Boateng Anning', role: 'Co-founder', initials: 'MABA' },
+    ],
+  },
+  {
+    label: 'Operations and finance',
+    cols: 'sm:grid-cols-2 lg:grid-cols-3',
+    people: [
+      { name: 'Fatimatu Abdullah', role: 'Operations assistant', initials: 'FA' },
+      { name: 'Tracy Baffoe', role: 'General secretary', initials: 'TB', bio: 'Runs meetings, company records and internal communication, and keeps the office working smoothly.' },
+      { name: 'Kaf Makaty', role: 'Financial manager', initials: 'KM', bio: 'Corporate finance, with a background in fintech growth and capital management.' },
+    ],
+  },
+  {
+    label: 'The wider team',
+    cols: 'sm:grid-cols-2 lg:grid-cols-4',
+    people: [
+      { name: 'Siisi Botwe', role: 'Senior graphic designer', initials: 'SB', bio: 'Graphic designer with a background in fintech and healthcare technology.' },
+      { name: 'Joe Tibuah', role: 'Data protection officer', initials: 'JT', bio: 'Leads compliance, building privacy into our digital services from the start.' },
+      { name: 'Chris Appiah Jnr', role: 'Trading manager', initials: 'CAJ', bio: 'Market operations, with a background in high-frequency trading.' },
+      { name: 'Francis Amewoyi Walker', role: 'Junior developer', initials: 'FAW', bio: 'Software engineer working in Python and Django, focused on clean, efficient code.' },
+    ],
+  },
 ]
 
 export default function About() {
@@ -141,23 +162,38 @@ export default function About() {
             The team
           </h2>
           <p className="mt-4 max-w-xl text-lead text-muted">The people who run SL, across design, engineering, operations and finance.</p>
-          <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 sm:gap-y-12 lg:grid-cols-4">
-            {team.map((person) => (
-              <li key={person.name} className="flex gap-5 sm:block">
-                <span
-                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary-50 font-display text-base font-semibold text-primary-800 ring-1 ring-primary-600/15 dark:bg-primary-400/10 dark:text-primary-200 dark:ring-primary-300/20"
-                  aria-hidden="true"
-                >
-                  {person.initials}
-                </span>
-                <div>
-                  <h3 className="font-display text-xl font-semibold text-dark-950 dark:text-white sm:mt-5">{person.name}</h3>
-                  <p className="mt-1 text-sm font-medium text-primary-700 dark:text-primary-300">{person.role}</p>
-                  {person.bio && <p className="mt-3 text-muted">{person.bio}</p>}
-                </div>
-              </li>
+          <div className="mt-12">
+            {teamRows.map((row, r) => (
+              <div key={row.label} className={r === 0 ? '' : 'hairline mt-12 border-t pt-10'}>
+                <h3 className="text-sm font-medium text-subtle">{row.label}</h3>
+                <ul className={`mt-6 grid gap-x-10 gap-y-10 sm:gap-y-12 ${row.cols}`}>
+                  {row.people.map((person) => (
+                    <li key={person.name} className="flex gap-5 sm:block">
+                      <span
+                        className={`flex shrink-0 items-center justify-center rounded-2xl bg-primary-50 font-display font-semibold text-primary-800 ring-1 ring-primary-600/15 dark:bg-primary-400/10 dark:text-primary-200 dark:ring-primary-300/20 ${
+                          r === 0 ? 'h-20 w-20 text-lg' : 'h-16 w-16 text-base'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {person.initials}
+                      </span>
+                      <div>
+                        <h4
+                          className={`font-display font-semibold text-dark-950 dark:text-white sm:mt-5 ${
+                            r === 0 ? 'text-2xl md:text-3xl' : 'text-xl'
+                          }`}
+                        >
+                          {person.name}
+                        </h4>
+                        <p className="mt-1 text-sm font-medium text-primary-700 dark:text-primary-300">{person.role}</p>
+                        {person.bio && <p className="mt-3 text-muted">{person.bio}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </div>
         </section>
 
         <section aria-labelledby="join-title" className="mt-24 md:mt-32">
@@ -166,10 +202,10 @@ export default function About() {
               Work with us
             </h2>
             <p className="mt-5 max-w-xl text-lead text-muted">
-              We&apos;re always looking for people who enjoy building software. See the roles open now.
+              We&apos;re always glad to hear from designers and developers. See how to send us your CV.
             </p>
             <Button to="/careers" size="lg" className="mt-8">
-              See open roles
+              See careers at SL
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </Button>
           </div>
