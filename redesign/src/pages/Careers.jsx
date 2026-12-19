@@ -1,376 +1,113 @@
-import { motion } from 'framer-motion'
-import { 
-  Users, Heart, Zap, Globe, Coffee, Code, ArrowRight, CheckCircle,
-  Briefcase, GraduationCap, Trophy, Clock, DollarSign, Building2,
-  MessageSquare, Mail, MapPin, Calendar 
-} from 'lucide-react'
-import SectionHeading from '../components/ui/SectionHeading'
-import Card from '../components/ui/Card'
+import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
+import CoreFallback from '../three/CoreFallback'
+import { contact } from '../data/contact'
 
-const benefits = [
-  {
-    icon: Heart,
-    title: 'Health & Wellness',
-    description: 'Comprehensive health insurance, mental health support, and wellness programs.',
-  },
-  {
-    icon: Globe,
-    title: 'Remote-First',
-    description: 'Work from anywhere. We trust you to manage your time and location.',
-  },
-  {
-    icon: Zap,
-    title: 'Learning Budget',
-    description: '$5,000 annual budget for courses, conferences, and certifications.',
-  },
-  {
-    icon: Coffee,
-    title: 'Unlimited PTO',
-    description: 'Take the time you need. We believe in rest and rejuvenation.',
-  },
-  {
-    icon: Trophy,
-    title: 'Equity Package',
-    description: 'Every employee is an owner. Share in our success.',
-  },
-  {
-    icon: Code,
-    title: 'Latest Tech',
-    description: 'Work with cutting-edge tools and technologies.',
-  },
+// On 2026-12-19 the user confirmed SL has no open roles listed and that the old benefits
+// (401(k), $5,000 learning budget, unlimited time off, equity) were template text. Add real
+// roles here when there are some; each should name a way to apply.
+const openRoles = []
+
+// The culture points the old page listed, said plainly.
+const culture = [
+  { title: 'Open communication', desc: 'We talk honestly with each other and with clients.' },
+  { title: 'Learning', desc: 'Time and support to keep learning and growing.' },
+  { title: 'Balance', desc: 'Room for a life outside work.' },
+  { title: 'Inclusion', desc: 'A team open to people of every background.' },
+  { title: 'New ideas', desc: 'Good ideas are welcome from anyone, whatever their role.' },
+  { title: 'Clients first', desc: 'We measure our work by what it does for the people who use it.' },
 ]
 
-const openPositions = [
-  {
-    department: 'Engineering',
-    title: 'Senior Frontend Engineer',
-    location: 'Remote',
-    type: 'Full-time',
-    salary: '₵140K - ₵180K',
-    tags: ['React', 'TypeScript', 'Next.js'],
-  },
-  {
-    department: 'Engineering',
-    title: 'Backend Engineer',
-    location: 'Accra, Ghana',
-    type: 'Full-time',
-    salary: '₵150K - ₵190K',
-    tags: ['Node.js', 'Python', 'PostgreSQL'],
-  },
-  {
-    department: 'Engineering',
-    title: 'DevOps Engineer',
-    location: 'Remote',
-    type: 'Full-time',
-    salary: '₵130K - ₵170K',
-    tags: ['AWS', 'Kubernetes', 'Terraform'],
-  },
-  {
-    department: 'AI/ML',
-    title: 'Machine Learning Engineer',
-    location: 'Kumasi, Ghana',
-    type: 'Full-time',
-    salary: '₵160K - ₵200K',
-    tags: ['Python', 'TensorFlow', 'PyTorch'],
-  },
-  {
-    department: 'Design',
-    title: 'Senior UX Designer',
-    location: 'Remote',
-    type: 'Full-time',
-    salary: '₵120K - ₵150K',
-    tags: ['Figma', 'User Research', 'Prototyping'],
-  },
-  {
-    department: 'Product',
-    title: 'Product Manager',
-    location: 'Accra, Ghana',
-    type: 'Full-time',
-    salary: '₵130K - ₵170K',
-    tags: ['Strategy', 'Analytics', 'Agile'],
-  },
-]
-
-const perks = [
-  'Home office stipend',
-  'Professional development',
-  'Annual retreats',
-  'Sabbatical program',
-  'Parental leave',
-  '401(k) matching',
-  'Life insurance',
-  'Gym membership',
-  'Free meals',
-  'Equipment budget',
-]
+const cvMail = `mailto:${contact.email}?subject=${encodeURIComponent('CV for SL')}`
 
 export default function Careers() {
   return (
-    <div className="min-h-screen pt-20">
-      {/* Hero Section */}
-      <section className="section-padding bg-dark-50/50 dark:bg-dark-900/50">
-        <div className="container-custom">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-4xl mx-auto text-center"
-          >
-            <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 mb-6">
-              Careers
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-dark-900 dark:text-white mb-6">
-              Join Our{' '}
-              <span className="gradient-text">Mission</span>
-            </h1>
-            <p className="text-lg md:text-xl text-dark-600 dark:text-dark-400">
-              We're building the future of technology. Join a team of passionate innovators who are transforming businesses worldwide.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+    <div className="relative overflow-x-clip">
+      <CoreFallback className="pointer-events-none absolute -right-[18vw] -top-[10vw] h-[min(72vw,52rem)] w-[min(72vw,52rem)] opacity-30 dark:opacity-40 lg:-right-[8vw]" />
 
-      {/* Stats */}
-      <section className="py-12 border-y border-dark-100 dark:border-dark-800">
-        <div className="container-custom">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[
-              { value: '10+', label: 'Team Members' },
-              { value: '25+', label: 'Countries' },
-              { value: '4.9/5', label: 'Glassdoor Rating' },
-              { value: '95%', label: 'Employee Retention' },
-            ].map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
-                <p className="text-3xl md:text-4xl font-bold text-dark-900 dark:text-white mb-1">{stat.value}</p>
-                <p className="text-dark-500 dark:text-dark-400">{stat.label}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <div className="container-custom relative pb-24 pt-32 md:pb-32 md:pt-40">
+        <h1 className="font-display text-[clamp(3rem,8vw,7.5rem)] font-semibold leading-[0.92] tracking-[-0.05em] text-dark-950 dark:text-white">
+          Careers
+        </h1>
+        <p className="mt-6 max-w-2xl text-lead text-muted">
+          SL is a team of 10+ people in Accra and Kumasi. We design and build websites, mobile apps, AI tools and cloud
+          systems for businesses.
+        </p>
 
-      {/* Benefits */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <SectionHeading 
-            badge="Benefits"
-            title='Why Work With Us'
-            subtitle="We invest in our people because they are our greatest asset"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {benefits.map((benefit, index) => (
-              <Card key={benefit.title} delay={index * 0.1}>
-                <div className="w-14 h-14 rounded-xl gradient-bg flex items-center justify-center mb-6">
-                  <benefit.icon className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-dark-900 dark:text-white mb-3">
-                  {benefit.title}
-                </h3>
-                <p className="text-dark-600 dark:text-dark-400">
-                  {benefit.description}
+        <section aria-labelledby="roles-title" className="mt-16 md:mt-24">
+          <div className="card px-6 py-12 sm:px-10 md:px-14 md:py-16">
+            {openRoles.length === 0 ? (
+              <>
+                <h2 id="roles-title" className="max-w-2xl font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-5xl md:leading-[1.05]">
+                  No open roles right now
+                </h2>
+                <p className="mt-5 max-w-xl text-lead text-muted">
+                  We still want to hear from designers and developers. Email your CV with a link to your work, say what kind of
+                  work you want to do, and we&apos;ll be in touch when a role fits.
                 </p>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Perks Grid */}
-      <section className="section-padding bg-dark-50/50 dark:bg-dark-900/50">
-        <div className="container-custom">
-          <div className="flex flex-col lg:flex-row gap-12 items-center">
-            <div className="flex-1">
-              <h2 className="text-3xl font-bold text-dark-900 dark:text-white mb-6">
-                Perks & Amenities
-              </h2>
-              <p className="text-lg text-dark-600 dark:text-dark-400 mb-8">
-                We've thought of everything to make your work life enjoyable and productive.
-              </p>
-              <div className="grid grid-cols-2 gap-4">
-                {perks.map((perk) => (
-                  <div key={perk} className="flex items-center">
-                    <CheckCircle className="w-5 h-5 text-primary-500 mr-3" />
-                    <span className="text-dark-700 dark:text-dark-300">{perk}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="flex-1">
-              <div className="relative">
-                <div className="aspect-square rounded-3xl gradient-bg opacity-10 absolute inset-0" />
-                <div className="aspect-square rounded-3xl bg-white dark:bg-dark-900 shadow-2xl p-8 flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="w-24 h-24 mx-auto rounded-full gradient-bg flex items-center justify-center mb-4">
-                      <Users className="w-12 h-12 text-white" />
-                    </div>
-                    <p className="text-2xl font-bold text-dark-900 dark:text-white">Remote-First Culture</p>
-                    <p className="text-dark-600 dark:text-dark-400 mt-2">Work from anywhere in the world</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Open Positions */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <SectionHeading 
-            badge='Open Positions'
-            title='Join Our Team'
-            subtitle={`${openPositions.length} positions available`}
-          />
-
-          <div className="space-y-4">
-            {openPositions.map((position, index) => (
-              <motion.div
-                key={position.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <Card className="hover:shadow-xl transition-shadow">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <span className="px-3 py-1 text-xs font-semibold bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 rounded-full">
-                          {position.department}
-                        </span>
-                        <span className="flex items-center text-sm text-dark-500 dark:text-dark-400">
-                          <MapPin className="w-4 h-4 mr-1" />
-                          {position.location}
-                        </span>
-                      </div>
-                      <h3 className="text-xl font-bold text-dark-900 dark:text-white mb-2">
-                        {position.title}
-                      </h3>
-                      <div className="flex flex-wrap gap-2 mb-3">
-                        {position.tags.map((tag) => (
-                          <span 
-                            key={tag}
-                            className="px-2 py-1 text-xs bg-dark-100 dark:bg-dark-800 text-dark-600 dark:text-dark-400 rounded"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="flex flex-col md:items-end gap-2">
-                      <span className="text-lg font-bold text-dark-900 dark:text-white">
-                        {position.salary}
-                      </span>
-                      <div className="flex gap-3">
-                        <button className="btn-primary">
-                          Apply Now
-                          <ArrowRight className="ml-2 w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Culture Section */}
-      <section className="section-padding bg-dark-50/50 dark:bg-dark-900/50">
-        <div className="container-custom">
-          <div className="flex flex-col lg:flex-row-reverse gap-12 items-center">
-            <div className="flex-1">
-              <h2 className="text-3xl font-bold text-dark-900 dark:text-white mb-6">
-                Our Culture
-              </h2>
-              <p className="text-lg text-dark-600 dark:text-dark-400 mb-6">
-                We believe in building a culture where everyone can thrive. Our values guide everything we do.
-              </p>
-              <div className="space-y-4">
-                {[
-                  'Open and transparent communication',
-                  'Continuous learning and growth',
-                  'Work-life balance',
-                  'Inclusive and diverse team',
-                  'Innovation at every level',
-                  'Customer-obsessed mindset',
-                ].map((item) => (
-                  <div key={item} className="flex items-center">
-                    <CheckCircle className="w-5 h-5 text-primary-500 mr-3" />
-                    <span className="text-dark-700 dark:text-dark-300">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="flex-1">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="aspect-square rounded-2xl bg-gradient-to-br from-primary-500 to-accent-500 p-8 flex items-center justify-center">
-                  <div className="text-white text-center">
-                    <MessageSquare className="w-12 h-12 mx-auto mb-2" />
-                    <p className="font-semibold">Open Dialogue</p>
-                  </div>
-                </div>
-                <div className="aspect-square rounded-2xl bg-gradient-to-br from-cyan-500 to-blue-500 p-8 flex items-center justify-center">
-                  <div className="text-white text-center">
-                    <GraduationCap className="w-12 h-12 mx-auto mb-2" />
-                    <p className="font-semibold">Learning</p>
-                  </div>
-                </div>
-                <div className="aspect-square rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 p-8 flex items-center justify-center">
-                  <div className="text-white text-center">
-                    <Coffee className="w-12 h-12 mx-auto mb-2" />
-                    <p className="font-semibold">Collaboration</p>
-                  </div>
-                </div>
-                <div className="aspect-square rounded-2xl bg-gradient-to-br from-orange-500 to-yellow-500 p-8 flex items-center justify-center">
-                  <div className="text-white text-center">
-                    <Trophy className="w-12 h-12 mx-auto mb-2" />
-                    <p className="font-semibold">Excellence</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <div className="max-w-4xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              <h2 className="text-3xl md:text-4xl font-bold text-dark-900 dark:text-white mb-6">
-                Don't See the Right Role?
-              </h2>
-              <p className="text-lg text-dark-600 dark:text-dark-400 mb-8">
-                We're always looking for talented individuals. Send us your resume and we'll keep you in mind for future opportunities.
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <a href="/contact" className="btn-primary">
-                  Contact Us
-                  <Mail className="ml-2 w-5 h-5" />
+                <a
+                  href={cvMail}
+                  className="mt-8 inline-flex min-h-[44px] items-center break-all font-display text-2xl font-semibold tracking-[-0.02em] text-dark-950 underline decoration-dark-900/20 decoration-2 underline-offset-[0.2em] transition-colors hover:decoration-current dark:text-white dark:decoration-white/25 md:text-4xl"
+                >
+                  {contact.email}
                 </a>
-                <button className="btn-outline">
-                  Submit Resume
-                </button>
-              </div>
-            </motion.div>
+              </>
+            ) : (
+              <>
+                <h2 id="roles-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-5xl">
+                  Open roles
+                </h2>
+                {/* Each role: { title, place, type, desc } */}
+                <ul className="mt-8">
+                  {openRoles.map((role) => (
+                    <li key={role.title} className="hairline flex flex-col gap-3 border-t py-6 md:flex-row md:items-center md:justify-between">
+                      <div>
+                        <h3 className="font-display text-2xl font-semibold text-dark-950 dark:text-white">{role.title}</h3>
+                        <p className="mt-1 text-sm text-subtle">
+                          {role.place}, {role.type}
+                        </p>
+                        {role.desc && <p className="mt-2 max-w-xl text-muted">{role.desc}</p>}
+                      </div>
+                      <a
+                        href={`mailto:${contact.email}?subject=${encodeURIComponent(`Application: ${role.title}`)}`}
+                        className="link inline-flex min-h-[44px] shrink-0 items-center gap-1.5"
+                      >
+                        Apply by email
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section aria-labelledby="culture-title" className="hairline mt-24 border-t pt-20 md:mt-32 md:pt-28">
+          <h2 id="culture-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-5xl">
+            Working at SL
+          </h2>
+          <dl className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            {culture.map((c) => (
+              <div key={c.title} className="hairline border-t pt-5">
+                <dt className="font-display text-xl font-semibold text-dark-950 dark:text-white">{c.title}</dt>
+                <dd className="mt-2 text-muted">{c.desc}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="mt-14 flex flex-wrap gap-x-10 gap-y-2">
+            <Link to="/about" className="link inline-flex min-h-[44px] items-center gap-1.5">
+              Meet the team
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link to="/products" className="link inline-flex min-h-[44px] items-center gap-1.5">
+              See what we build
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      </div>
     </div>
   )
 }
