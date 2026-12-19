@@ -5,13 +5,13 @@
  * next. Units: the orb has radius 1. Each point also carries a colour group:
  * 0 web, 1 AI, 2 cloud, 3 security, 4 light accent.
  */
-export const SHAPES = ['orb', 'rings', 'field', 'web', 'ai', 'cloud', 'security', 'cube', 'helix', 'dust', 'orb-end']
+export const SHAPES = ['orb', 'rings', 'field', 'web', 'ai', 'cloud', 'security', 'cube', 'helix', 'path', 'orb-end']
 export const SHAPE = Object.fromEntries(SHAPES.map((name, i) => [name, i]))
 
 // Shapes that turn slowly on their own. The rest face the viewer and only sway.
-export const SPIN = [1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1]
+export const SPIN = [1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 1]
 // How strongly the soft light behind each shape shows.
-export const HALO = [1, 0.5, 0.12, 0.3, 0.3, 0.3, 0.3, 0.35, 0.4, 0.25, 1]
+export const HALO = [1, 0.5, 0.12, 0.3, 0.3, 0.3, 0.3, 0.35, 0.4, 0.15, 1]
 
 const TAU = Math.PI * 2
 
@@ -515,13 +515,37 @@ function helix(count, seed) {
   ])
 }
 
-// Voices: a loose, calm cloud.
-function cloudOfDust(count, seed) {
+// How a project runs: a road that winds into the distance through six stops, one per step.
+// The road shifts from the web colour to the security colour along its length.
+function path(count, seed) {
+  const pts = []
+  for (let s = 0; s <= 240; s++) {
+    const u = s / 240
+    pts.push([-1.75 + 3.5 * u, Math.sin(u * Math.PI * 2.2) * 0.2, Math.cos(u * Math.PI * 1.6) * 0.45])
+  }
+  const road = polyline(pts)
+  const stops = [0, 1, 2, 3, 4, 5].map((k) => road.at((k + 0.5) / 6))
+  const rings = stops.map((c) => arc(c[0], c[1], 0.15, 0, TAU, c[2]))
   return build(count, seed, [
     {
-      w: 1,
-      at: (r) => [gauss(r) * 0.85, gauss(r) * 0.55, gauss(r) * 0.85, Math.floor(r() * 5)],
+      w: 46,
+      at: (r) => {
+        const u = r()
+        const p = jitter(r, road.at(u), 0.014)
+        return [p[0], p[1], p[2], Math.min(3, Math.floor(u * 4))]
+      },
     },
+    {
+      w: 22,
+      at: (r) => {
+        const c = stops[Math.floor(r() * stops.length)]
+        const d = sphereDir(r)
+        const k = 0.07 * Math.cbrt(r())
+        return [c[0] + d[0] * k, c[1] + d[1] * k, c[2] + d[2] * k, 4]
+      },
+    },
+    onPaths(20, 4, rings, 0.005),
+    dust(12, 2.2),
   ])
 }
 
@@ -538,7 +562,7 @@ export function buildShapes(count) {
     security(count, 17),
     cube(count, 18),
     helix(count, 19),
-    cloudOfDust(count, 20),
+    path(count, 20),
     globe,
   ]
 }

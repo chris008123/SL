@@ -16,7 +16,7 @@ export const sceneState = {
 }
 
 // Chapters on the Home page, in order. Each ScrollTrigger reports into one of these.
-export const CHAPTERS = ['hero', 'proof', 'services', 'work', 'why', 'voices', 'cta']
+export const CHAPTERS = ['hero', 'proof', 'services', 'work', 'why', 'process', 'cta']
 
 // Camera distance when the whole ball is in view.
 export const CAMERA_FAR = 9
@@ -44,31 +44,33 @@ const DESKTOP = [
   pose(0.34, { scale: 1.3, dolly: 1, shape: 1, rotY: 1.2, dim: 0.9, glow: 0.55 }),
   pose(0.6, { scale: 1.3, dolly: 1, shape: 1, rotY: 1.9, dim: 0.9, glow: 0.55 }),
   pose(0.86, { scale: 0.9, shape: 1, rotY: 2.5, dim: 0.8, glow: 0.4 }),
-  // proof (1): a wide field of light under the numbers
-  pose(1.0, { y: -0.3, scale: 0.85, shape: 2, dim: 0.5, glow: 0.2 }),
-  pose(1.6, { y: -0.3, scale: 0.85, shape: 2, dim: 0.5, glow: 0.2 }),
+  // proof (1): a wide field of light under the sentence
+  pose(1.0, { y: -0.56, scale: 0.95, shape: 2, dim: 0.7, glow: 0.25 }),
+  pose(1.6, { y: -0.56, scale: 0.95, shape: 2, dim: 0.7, glow: 0.25 }),
   // services (2): one shape per service beside the panels (see the focus logic below)
   pose(2.0, { x: 0.62, scale: 0.72, shape: 3, glow: 0.4 }),
   pose(2.88, { x: 0.62, scale: 0.72, shape: 6, glow: 0.4 }),
-  // work (3): small, between the heading and the project cards
-  pose(3.0, { x: 0.32, y: 0.68, scale: 0.3, shape: 7, dim: 0.6, glow: 0.3 }),
-  pose(3.7, { x: 0.32, y: 0.68, scale: 0.3, shape: 7, dim: 0.6, glow: 0.3 }),
+  // work (3): small, in the gap between the heading and the button, above the project images
+  // (the camera turns 35% of the way toward the shape, so on screen it sits about 65% as far out)
+  pose(3.0, { x: 0.16, y: 1.1, scale: 0.18, shape: 7, dim: 0.65, glow: 0.3 }),
+  pose(3.7, { x: 0.16, y: 1.1, scale: 0.18, shape: 7, dim: 0.65, glow: 0.3 }),
   // why (4)
   pose(4.0, { x: -0.5, scale: 0.85, shape: 8 }),
   pose(4.7, { x: -0.5, scale: 0.85, shape: 8 }),
-  // voices (5)
-  pose(5.0, { y: 0.6, scale: 0.6, shape: 9, dim: 0.45, glow: 0.3 }),
-  pose(5.7, { y: 0.6, scale: 0.6, shape: 9, dim: 0.45, glow: 0.3 }),
+  // process (5): the road through six stops, between the heading and the steps
+  pose(5.0, { y: 0.1, scale: 1.35, shape: 9, dim: 0.7, glow: 0.3 }),
+  pose(5.7, { y: 0.1, scale: 1.35, shape: 9, dim: 0.7, glow: 0.3 }),
   // cta (6): back to the orb, centre stage and brightest
   pose(6.0, { scale: 1.12, shape: 10, glow: 1 }),
 ]
 
 // Phones and portrait tablets: everything centred, dimmer behind text.
-// The hero orb is larger so it still fills a narrow screen.
+// The hero orb is larger so it still fills a narrow screen. The proof field stays low,
+// under its sentence; the other chapters lift their shape into the upper part of the screen.
 const PORTRAIT = DESKTOP.map((k) => ({
   ...k,
   x: 0,
-  y: k.at >= 1 && k.at < 6 ? Math.max(k.y, 0.3) : k.y,
+  y: k.at >= 2 && k.at < 6 ? Math.max(k.y, 0.3) : k.y,
   scale: k.scale * (k.at < 1 ? 1.4 : 0.82),
   dim: k.at >= 1 && k.at < 6 ? Math.min(k.dim, 0.45) : k.dim,
 }))
