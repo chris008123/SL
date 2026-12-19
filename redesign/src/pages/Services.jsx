@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import useActiveSection from '../hooks/useActiveSection'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import Button from '../components/ui/Button'
@@ -157,25 +157,6 @@ const pillarOf = Object.fromEntries(PILLARS.map((p) => [p.id, p]))
 const listFormat = new Intl.ListFormat('en-GB', { type: 'conjunction' })
 
 // Marks the service being read, so the list beside it can show where you are.
-function useActiveSection(ids) {
-  const [active, setActive] = useState(ids[0])
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const hit = entries.find((e) => e.isIntersecting)
-        if (hit) setActive(hit.target.id)
-      },
-      { rootMargin: '-35% 0px -60% 0px' }
-    )
-    ids.forEach((id) => {
-      const el = document.getElementById(id)
-      if (el) observer.observe(el)
-    })
-    return () => observer.disconnect()
-  }, [ids])
-  return active
-}
-
 const SERVICE_IDS = services.map((s) => s.id)
 
 export default function Services() {
