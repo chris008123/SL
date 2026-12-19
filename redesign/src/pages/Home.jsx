@@ -112,7 +112,7 @@ const testimonials = [
 const workItems = [featuredProject, ...showcaseProjects.slice(0, 5)]
 
 // Background behind the 3D: slow swirls of the brand's sky and fuchsia over the page colour.
-// Kept dark (or pale) enough that text and the four thread colours stay clear on top.
+// Kept dark (or pale) enough that text and the four service colours stay clear on top.
 const GRADIENT_BASE = {
   preset: 'custom',
   rotation: 0,
@@ -183,7 +183,7 @@ function WorkCard({ project }) {
   )
 }
 
-// The four pillars in their thread colours, so the words match what you see in 3D.
+// The four pillars in their service colours, so the words match what you see in 3D.
 function HeroStatement({ className = '', ...rest }) {
   return (
     <div className={className} {...rest}>
@@ -243,7 +243,7 @@ export default function Home() {
     }
   }, [])
 
-  // The one orchestrated moment: once the canvas exists, the threads weave in.
+  // The one orchestrated moment: once the canvas exists, the particles gather into the orb.
   useEffect(() => {
     if (!ready) return undefined
     sceneState.intro = 0
@@ -384,7 +384,7 @@ export default function Home() {
               },
             )
           } else {
-            // Phones: panels stack; whichever is in view lights its thread.
+            // Phones: panels stack; whichever is in view picks the shape.
             panels.forEach((panel, i) => {
               ScrollTrigger.create({
                 trigger: panel,
@@ -487,7 +487,12 @@ export default function Home() {
               ))}
             </h1>
 
-            <div data-hero-sub className="mt-8 flex flex-col items-center md:mt-10">
+            <div data-hero-sub className="relative isolate mt-8 flex flex-col items-center md:mt-10">
+              {/* Keeps the small text readable over the brightest points */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-24 -inset-y-12 -z-10 bg-[radial-gradient(closest-side,rgb(var(--surface)/0.78),rgb(var(--surface)/0))]"
+              />
               <p data-hero-intro className="max-w-xl text-lead text-muted">
                 SL is a software team in Kumasi, Ghana. We design and build websites, mobile apps, AI tools and cloud
                 systems, and we keep them secure.
