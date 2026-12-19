@@ -51,7 +51,7 @@ export const showcaseProjects = [
     id: 'uni-cam',
     name: 'Uni-cam',
     category: 'SaaS',
-    description: 'A web platform connecting university students with real-time video and connection.',
+    description: 'Random video, voice and text chats for university students, matched on their own campus or worldwide.',
     tech: ['React', 'Supabase', 'TailwindCSS'],
     image: '/images/projects/Uni-cam.webp',
     liveUrl: 'https://uni-cam.vercel.app',
