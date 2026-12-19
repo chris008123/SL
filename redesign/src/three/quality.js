@@ -10,7 +10,7 @@ function hasWebGL() {
 /**
  * Picks how much 3D this device should get.
  * - full: desktops and strong laptops
- * - lite: phones, tablets and modest machines (fewer particles, lower resolution)
+ * - lite: phones, tablets and modest machines (fewer points, lower resolution)
  * - static: no WebGL, data saver on, or very weak hardware (a still illustration instead)
  */
 export function detectQuality() {
@@ -25,7 +25,7 @@ export function detectQuality() {
 
   if (saveData || cores <= 2 || memory <= 2) return { tier: 'static' }
   if (coarse || small || cores <= 4 || memory <= 4) {
-    return { tier: 'lite', particles: 150, pointSize: 3.4, dpr: [1, 1.5], antialias: false }
+    return { tier: 'lite', count: 14000, pointSize: 3.2, dpr: [1, 1.5], antialias: false }
   }
-  return { tier: 'full', particles: 420, pointSize: 3, dpr: [1, 1.75], antialias: true }
+  return { tier: 'full', count: 36000, pointSize: 2.8, dpr: [1, 1.75], antialias: true }
 }

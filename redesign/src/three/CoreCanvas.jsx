@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
-import WovenCore from './WovenCore'
+import { EffectComposer, Bloom } from '@react-three/postprocessing'
+import ParticleCore from './ParticleCore'
 
 /**
  * The full-screen WebGL layer behind the Home page. Loaded lazily, so three.js
@@ -10,6 +11,9 @@ import WovenCore from './WovenCore'
  */
 export default function CoreCanvas({ dark, quality, onReady }) {
   const [dpr, setDpr] = useState(quality.dpr[1])
+  // Bloom is the most expensive part: it goes first when frames slow down.
+  const [bloom, setBloom] = useState(quality.tier === 'full')
+  const bloomOn = useRef(bloom) // read inside the monitor's callbacks, which may be stale
 
   return (
     <Canvas
@@ -26,14 +30,26 @@ export default function CoreCanvas({ dark, quality, onReady }) {
       {/* Drop resolution if frames slow down; raise it again when there is headroom. */}
       <PerformanceMonitor
         flipflops={3}
-        onDecline={() => setDpr((d) => Math.max(1, +(d - 0.25).toFixed(2)))}
+        onDecline={() => {
+          if (bloomOn.current) {
+            bloomOn.current = false
+            setBloom(false)
+          } else setDpr((d) => Math.max(1, +(d - 0.25).toFixed(2)))
+        }}
         onIncline={() => setDpr((d) => Math.min(quality.dpr[1], +(d + 0.25).toFixed(2)))}
-        onFallback={() => setDpr(1)}
+        onFallback={() => {
+          bloomOn.current = false
+          setBloom(false)
+          setDpr(1)
+        }}
       />
-      <ambientLight intensity={dark ? 0.25 : 0.8} />
-      <directionalLight position={[3, 4, 5]} intensity={dark ? 0.9 : 1.4} />
-      <directionalLight position={[-4, -2, -3]} intensity={0.4} color="#e879f9" />
-      <WovenCore dark={dark} quality={quality} />
+      <ParticleCore dark={dark} quality={quality} />
+      {/* Real glow on the brightest points. Dark theme on desktops only: on a light page glow washes out. */}
+      {dark && bloom && (
+        <EffectComposer multisampling={0} disableNormalPass>
+          <Bloom mipmapBlur intensity={0.9} luminanceThreshold={0.18} luminanceSmoothing={0.35} radius={0.7} />
+        </EffectComposer>
+      )}
     </Canvas>
   )
 }

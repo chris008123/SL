@@ -6,7 +6,7 @@
  * Nothing here triggers React renders.
  */
 export const sceneState = {
-  intro: 0, // 0 → 1 once on load: threads weave in, particles gather
+  intro: 0, // 0 → 1 once on load: the particles gather
   progress: 0, // chapter index + fraction through it, written by ScrollTriggers
   pointerX: 0, // -1 … 1
   pointerY: 0,
@@ -24,52 +24,52 @@ export const CAMERA_FAR = 9
 /*
  * Poses along the page. `at` is the scroll position: chapter index + fraction.
  * x, y   position as a fraction of half the viewport (0 = centre)
- * scale  size multiplier          dolly   0 camera at rest → 1 camera inside the ball
- * core   core size multiplier     spread  0 woven ball → 1 rings
- * rotY   extra turn
- * dim    overall brightness       glow    core intensity
- * scatter particles drift apart
+ * scale  size multiplier          dolly   0 camera at rest → 1 camera inside the orb
+ * shape  which particle shape (index into SHAPES in shapes.js; fractions are mid-morph)
+ * rotY   extra turn               dim     overall brightness
+ * glow   light at the centre      scatter points drift apart
  *
- * The hero is one pinned shot: the headline parts, the camera flies into the core,
- * the threads unwind into rings around the viewer, then the camera pulls back out.
+ * The hero is one pinned shot: the headline parts, the camera flies into the orb,
+ * the orb opens into four rings around the viewer, then the camera pulls back out.
+ * Each later chapter has its own shape; the services chapter picks one per service.
  */
-const BASE = { x: 0, y: 0, scale: 1, dolly: 0, core: 1, spread: 0, rotY: 0, dim: 1, glow: 0.4, scatter: 0 }
+const BASE = { x: 0, y: 0, scale: 1, dolly: 0, shape: 0, rotY: 0, dim: 1, glow: 0.4, scatter: 0 }
 const pose = (at, values) => ({ ...BASE, at, ...values })
 
 const DESKTOP = [
-  // hero (0): a large, dimmed backdrop behind the headline, then the fly-through
-  pose(0, { scale: 1.3, dim: 0.42, glow: 0.28 }),
-  pose(0.3, { scale: 1.3, dolly: 0.55, rotY: 0.7, dim: 0.7, glow: 0.45 }),
-  pose(0.44, { scale: 1.3, dolly: 1, core: 0.45, spread: 0.3, rotY: 1.25, dim: 0.8, glow: 0.6, scatter: 0.12 }),
-  pose(0.62, { scale: 1.3, dolly: 1, core: 0.45, spread: 1, rotY: 1.85, dim: 0.8, glow: 0.7 }),
-  pose(0.86, { scale: 0.9, spread: 1, rotY: 2.5, dim: 0.7, glow: 0.45 }),
-  // proof (1): the rings fold back and dim behind the numbers
-  pose(1.0, { scale: 0.78, spread: 0.2, rotY: 2.8, dim: 0.42, glow: 0.3, scatter: 0.05 }),
-  pose(1.6, { scale: 0.78, spread: 0.2, rotY: 3.0, dim: 0.42, glow: 0.3, scatter: 0.05 }),
-  // services (2): rings again, beside the pillar panels
-  pose(2.0, { x: 0.42, scale: 0.78, spread: 1, rotY: 3.4, glow: 0.45 }),
-  pose(2.88, { x: 0.42, scale: 0.78, spread: 1, rotY: 3.9, glow: 0.45 }),
-  // work (3): small and quiet above the project cards
-  pose(3.0, { y: 0.55, scale: 0.42, spread: 0.25, rotY: 4.8, dim: 0.35, glow: 0.3, scatter: 0.25 }),
-  pose(3.7, { y: 0.55, scale: 0.42, spread: 0.25, rotY: 5.2, dim: 0.35, glow: 0.3, scatter: 0.25 }),
+  // hero (0): orb behind the headline, then the fly-through
+  // (the statement is on screen from about 0.38 to 0.6, so the rings are whole by then)
+  pose(0, { scale: 1.3, dim: 0.58, glow: 0.3 }),
+  pose(0.2, { scale: 1.3, dolly: 0.5, shape: 0.3, rotY: 0.6, dim: 0.85, glow: 0.45 }),
+  pose(0.34, { scale: 1.3, dolly: 1, shape: 1, rotY: 1.2, dim: 0.9, glow: 0.55 }),
+  pose(0.6, { scale: 1.3, dolly: 1, shape: 1, rotY: 1.9, dim: 0.9, glow: 0.55 }),
+  pose(0.86, { scale: 0.9, shape: 1, rotY: 2.5, dim: 0.8, glow: 0.4 }),
+  // proof (1): a wide field of light under the numbers
+  pose(1.0, { y: -0.3, scale: 0.85, shape: 2, dim: 0.5, glow: 0.2 }),
+  pose(1.6, { y: -0.3, scale: 0.85, shape: 2, dim: 0.5, glow: 0.2 }),
+  // services (2): one shape per service beside the panels (see the focus logic below)
+  pose(2.0, { x: 0.62, scale: 0.72, shape: 3, glow: 0.4 }),
+  pose(2.88, { x: 0.62, scale: 0.72, shape: 6, glow: 0.4 }),
+  // work (3): small, between the heading and the project cards
+  pose(3.0, { x: 0.32, y: 0.68, scale: 0.3, shape: 7, dim: 0.6, glow: 0.3 }),
+  pose(3.7, { x: 0.32, y: 0.68, scale: 0.3, shape: 7, dim: 0.6, glow: 0.3 }),
   // why (4)
-  pose(4.0, { x: -0.5, scale: 0.85, rotY: 5.8 }),
-  pose(4.7, { x: -0.5, scale: 0.85, rotY: 6.2 }),
+  pose(4.0, { x: -0.5, scale: 0.85, shape: 8 }),
+  pose(4.7, { x: -0.5, scale: 0.85, shape: 8 }),
   // voices (5)
-  pose(5.0, { y: 0.6, scale: 0.6, spread: 0.15, rotY: 6.6, dim: 0.4, glow: 0.3, scatter: 0.15 }),
-  pose(5.7, { y: 0.6, scale: 0.6, spread: 0.15, rotY: 7.0, dim: 0.4, glow: 0.3, scatter: 0.15 }),
-  // cta (6): centre stage, brightest
-  pose(6.0, { scale: 1.12, rotY: 7.8, glow: 1 }),
+  pose(5.0, { y: 0.6, scale: 0.6, shape: 9, dim: 0.45, glow: 0.3 }),
+  pose(5.7, { y: 0.6, scale: 0.6, shape: 9, dim: 0.45, glow: 0.3 }),
+  // cta (6): back to the orb, centre stage and brightest
+  pose(6.0, { scale: 1.12, shape: 10, glow: 1 }),
 ]
 
 // Phones and portrait tablets: everything centred, dimmer behind text.
-// The hero ball is larger so it still fills a narrow screen.
+// The hero orb is larger so it still fills a narrow screen.
 const PORTRAIT = DESKTOP.map((k) => ({
   ...k,
   x: 0,
   y: k.at >= 1 && k.at < 6 ? Math.max(k.y, 0.3) : k.y,
   scale: k.scale * (k.at < 1 ? 1.4 : 0.82),
-  core: k.core < 1 ? k.core * 0.6 : k.core, // a tall screen sees less sideways, so the core shrinks more
   dim: k.at >= 1 && k.at < 6 ? Math.min(k.dim, 0.45) : k.dim,
 }))
 
@@ -93,6 +93,14 @@ export function sampleKeyframes(progress, portrait, out = {}) {
   const chapter = Math.floor(progress)
   if (chapter !== 2) out.focus = -1
   else out.focus = sceneState.focus >= 0 ? sceneState.focus : Math.min((progress - 2) * 4, 3.999)
+
+  // Each service has its own shape (web 3, AI 4, cloud 5, security 6). It holds while its
+  // panel is up and morphs as the next panel takes over.
+  if (out.focus >= 0) {
+    const f = Math.min(Math.max(out.focus - 0.5, 0), 3)
+    const i = Math.min(Math.floor(f), 2)
+    out.shape = 3 + i + smooth(Math.min(Math.max((f - i - 0.4) / 0.4, 0), 1))
+  }
   return out
 }
 
