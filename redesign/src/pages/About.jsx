@@ -1,347 +1,180 @@
-import { motion } from 'framer-motion'
-import { 
-  Target, Eye, Heart, Award, Users, Clock, Globe, Lightbulb,
-  CheckCircle, ArrowRight, Calendar, TrendingUp 
-} from 'lucide-react'
-import SectionHeading from '../components/ui/SectionHeading'
-import Card from '../components/ui/Card'
+import { useEffect, useRef } from 'react'
+import { ArrowRight } from 'lucide-react'
+import Button from '../components/ui/Button'
+import CoreFallback from '../three/CoreFallback'
+import { gsap, ScrollTrigger, useGSAP } from '../motion/gsap'
 
-// Restrained two-color palette: indigo as primary, slate as neutral secondary
-const palette = [
-  'bg-indigo-600',
-  'bg-slate-700',
+// Only what the company has stated and can stand behind. Unverified claims
+// (a Fortune 500 client, "Series A" funding, six offices) were removed on 2026-12-19.
+const milestones = [
+  { year: '2025', title: 'SL is founded', desc: 'Five developers start the company.' },
+  { year: '2026', title: 'Offices in Accra and Kumasi', desc: 'We open offices in both cities.' },
+  { year: '2026', title: '50 projects', desc: 'We pass 50 finished projects for clients.' },
+  { year: '2026', title: 'AI and machine learning', desc: 'We start a team dedicated to AI and machine learning.' },
 ]
 
 const values = [
-  {
-    icon: Lightbulb,
-    title: 'Innovation',
-    description: 'We constantly push boundaries and explore new technologies to deliver cutting-edge solutions.',
-    color: palette[0],
-  },
-  {
-    icon: Heart,
-    title: 'Integrity',
-    description: 'We believe in honest communication, transparent processes, and ethical business practices.',
-    color: palette[1],
-  },
-  {
-    icon: Target,
-    title: 'Excellence',
-    description: 'We strive for perfection in every line of code, every design, and every interaction.',
-    color: palette[0],
-  },
-  {
-    icon: Users,
-    title: 'Collaboration',
-    description: 'We work as an extension of your team, fostering true partnership and shared success.',
-    color: palette[1],
-  },
-]
-
-const milestones = [
-  { year: '2025', title: 'Founded', description: 'Started with a team of 5 passionate developers.' },
-  { year: '2025', title: 'First Enterprise Client', description: 'Signed our first Fortune 500 company.' },
-  { year: '2026', title: 'Expansion', description: 'Opened offices in Accra and Kumasi.' },
-  { year: '2026', title: '50+ Projects', description: 'Reached milestone of 50 completed projects.' },
-  { year: '2026', title: 'AI Division Launched', description: 'Started dedicated AI and ML practice.' },
-  { year: '2026', title: 'Series A Funding', description: 'Raised ₵15k to accelerate growth.' },
+  { title: 'Innovation', desc: 'We keep learning new tools and use them where they help the project.' },
+  { title: 'Integrity', desc: 'Honest communication, an open process and fair business practices.' },
+  { title: 'Excellence', desc: 'Care over every line of code, every screen and every interaction.' },
+  { title: 'Collaboration', desc: 'We work as an extension of your team, and your project succeeding is our goal too.' },
 ]
 
 const team = [
-  {
-    name: 'Chris Aidoo',
-    role: 'Co-Founder',
-    bio: '',
-    avatar: 'CA',
-    color: palette[0],
-  },
-  {
-    name: 'Michael Agyenim Boateng Anning',
-    role: 'Co-Founder',
-    bio: '',
-    avatar: 'MABA',
-    color: palette[1],
-  },
-  {
-    name: 'Siisi Botwe',
-    role: 'Senior Graphics Designer',
-    bio: 'Graphic design expert with background in fintech and healthcare technology.',
-    avatar: 'SB',
-    color: palette[0],
-  },
-  {
-    name: 'Tracy Baffoe',
-    role: 'General Secretary',
-    bio: 'Dedicated operations and administration professional responsible for coordinating meetings, maintaining corporate records, managing internal communications, and ensuring smooth organizational workflows that support the company’s growth and success.',
-    avatar: 'TB',
-    color: palette[1],
-  },
-  {
-    name: 'Joe Tibuah',
-    role: 'DPO',
-    bio: 'Compliance lead expert in "Privacy by Design" for digital services, ensuring innovation meets rigorous security standards.',
-    avatar: 'JT',
-    color: palette[0],
-  },
-  {
-    name: 'Kaf Makaty',
-    role: 'Financial Manager',
-    bio: 'Corporate finance expert with a background in fintech growth and capital management.',
-    avatar: 'KM',
-    color: palette[1],
-  },
-  {
-    name: 'Chris Appiah Jnr',
-    role: 'Trading Manager',
-    bio: 'Market operations expert with a background in high-frequency trading environments.',
-    avatar: 'CAJ',
-    color: palette[0],
-  },
-  {
-    name: 'Francis Amewoyi Walker ',
-    role: 'Junior Dev',
-    bio: 'Software engineer specializing in Python and django with a focus on creating efficient, clean-code solutions.',
-    avatar: 'FAW',
-    color: palette[1],
-  },
-]
-
-const stats = [
-  { value: '10+', label: 'Team Members', icon: Users },
-  { value: '6', label: 'Global Offices', icon: Globe },
-  { value: '50+', label: 'Projects Delivered', icon: Award },
-  { value: '50+', label: 'Companies Served', icon: Globe },
+  { name: 'Chris Aidoo', role: 'Co-founder', initials: 'CA' },
+  { name: 'Michael Agyenim Boateng Anning', role: 'Co-founder', initials: 'MABA' },
+  { name: 'Siisi Botwe', role: 'Senior graphic designer', initials: 'SB', bio: 'Graphic designer with a background in fintech and healthcare technology.' },
+  { name: 'Tracy Baffoe', role: 'General secretary', initials: 'TB', bio: 'Runs meetings, company records and internal communication, and keeps the office working smoothly.' },
+  { name: 'Joe Tibuah', role: 'Data protection officer', initials: 'JT', bio: 'Leads compliance, building privacy into our digital services from the start.' },
+  { name: 'Kaf Makaty', role: 'Financial manager', initials: 'KM', bio: 'Corporate finance, with a background in fintech growth and capital management.' },
+  { name: 'Chris Appiah Jnr', role: 'Trading manager', initials: 'CAJ', bio: 'Market operations, with a background in high-frequency trading.' },
+  { name: 'Francis Amewoyi Walker', role: 'Junior developer', initials: 'FAW', bio: 'Software engineer working in Python and Django, focused on clean, efficient code.' },
 ]
 
 export default function About() {
+  const storyRef = useRef(null)
+
+  // End the line at the last year's dot, however the last entry wraps.
+  useEffect(() => {
+    const list = storyRef.current?.querySelector('[data-timeline]')
+    const last = list?.lastElementChild
+    if (!last) return
+    const fit = () => list.style.setProperty('--tail', `${last.offsetHeight - 14}px`)
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(last)
+    return () => ro.disconnect()
+  }, [])
+
+  // The timeline's line draws as you read down it, and each year lights up as the line reaches it.
+  // With reduced motion the line and every year simply show in full.
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          '[data-timeline-fill]',
+          { scaleY: 0 },
+          { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '[data-timeline-track]', start: 'top 65%', end: 'bottom 65%', scrub: true } }
+        )
+        gsap.utils.toArray('[data-milestone]').forEach((item) => {
+          item.dataset.lit = 'false'
+          ScrollTrigger.create({
+            trigger: item,
+            start: 'top 65%',
+            onEnter: () => (item.dataset.lit = 'true'),
+            onLeaveBack: () => (item.dataset.lit = 'false'),
+          })
+        })
+        return () => gsap.utils.toArray('[data-milestone]').forEach((item) => (item.dataset.lit = 'true'))
+      })
+    },
+    { scope: storyRef }
+  )
+
   return (
-    <div className="min-h-screen pt-20">
-      {/* Hero Section */}
-      <section className="section-padding bg-slate-50/50 dark:bg-slate-900/50">
-        <div className="container-custom">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-4xl mx-auto text-center"
-          >
-            <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 mb-6">
-              About SL
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 dark:text-white mb-6">
-              Building the Future of{' '}
-              <span className="text-indigo-600 dark:text-indigo-400">Technology</span>
-            </h1>
-            <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400">
-              We're a team of passionate technologists dedicated to transforming businesses through innovative software solutions. Since 2025, we've been helping companies across the globe embrace the future.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+    <div className="relative overflow-x-clip">
+      <CoreFallback className="pointer-events-none absolute -right-[18vw] -top-[10vw] h-[min(72vw,52rem)] w-[min(72vw,52rem)] opacity-30 dark:opacity-40 lg:-right-[8vw]" />
 
-      {/* Mission & Vision */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <div className="w-16 h-16 rounded-xl bg-indigo-600 flex items-center justify-center mb-6">
-                <Target className="w-8 h-8 text-white" />
-              </div>
-              <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">Our Mission</h2>
-              <p className="text-slate-600 dark:text-slate-400 text-lg mb-6">
-                To empower businesses with transformative technology that drives growth, efficiency, and innovation. We believe that the right software can change the world, and we're here to help you build it.
-              </p>
-              <p className="text-slate-600 dark:text-slate-400">
-                Every project we undertake is guided by our commitment to excellence and our genuine care for our clients' success.
-              </p>
-            </motion.div>
+      <div className="container-custom relative pb-24 pt-32 md:pb-32 md:pt-40">
+        <h1 className="font-display text-[clamp(3rem,8vw,7.5rem)] font-semibold leading-[0.92] tracking-[-0.05em] text-dark-950 dark:text-white">
+          About SL
+        </h1>
+        <p className="mt-6 max-w-2xl text-lead text-muted">
+          We design and build software for businesses: websites, mobile apps, AI tools and cloud systems. SL started in 2025
+          with five developers. Today we are 10+ people with offices in Accra and Kumasi, and we have finished 50+ projects for
+          50+ clients.
+        </p>
 
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <div className="w-16 h-16 rounded-xl bg-slate-700 flex items-center justify-center mb-6">
-                <Eye className="w-8 h-8 text-white" />
-              </div>
-              <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">Our Vision</h2>
-              <p className="text-slate-600 dark:text-slate-400 text-lg mb-6">
-                To be the world's most trusted partner in digital transformation, known for delivering solutions that exceed expectations and set new industry standards.
-              </p>
-              <p className="text-slate-600 dark:text-slate-400">
-                We envision a world where every business has access to cutting-edge technology that enables them to compete and thrive in the digital age.
-              </p>
-            </motion.div>
+        {/* Story: the heading stays in view on wide screens while the timeline draws beside it. */}
+        <section ref={storyRef} aria-labelledby="story-title" className="mt-24 grid gap-12 md:mt-32 lg:grid-cols-12">
+          <div className="lg:sticky lg:top-32 lg:col-span-5 lg:self-start">
+            <h2 id="story-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-5xl">
+              Our story so far
+            </h2>
+            <p className="mt-4 max-w-md text-lead text-muted">Two years, two cities and one team.</p>
           </div>
-        </div>
-      </section>
 
-      {/* Stats Section */}
-      <section className="py-20 bg-indigo-600">
-        <div className="container-custom">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
-                <stat.icon className="w-10 h-10 text-white/80 mx-auto mb-4" />
-                <p className="text-4xl md:text-5xl font-bold text-white mb-2">{stat.value}</p>
-                <p className="text-white/80">{stat.label}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Values Section */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <SectionHeading 
-            badge="Our Values"
-            title="What Drives Us"
-            subtitle="Our core values shape every decision we make and every solution we deliver"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {values.map((value, index) => (
-              <Card key={value.title} delay={index * 0.1}>
-                <div className={`w-14 h-14 rounded-xl ${value.color} flex items-center justify-center mb-6`}>
-                  <value.icon className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
-                  {value.title}
-                </h3>
-                <p className="text-slate-600 dark:text-slate-400">
-                  {value.description}
+          <ol data-timeline className="relative lg:col-span-7">
+            <span
+              data-timeline-track
+              className="absolute bottom-[var(--tail,0.75rem)] left-[7px] top-3 w-px bg-dark-900/10 dark:bg-white/10"
+              aria-hidden="true"
+            />
+            <span
+              data-timeline-fill
+              className="absolute bottom-[var(--tail,0.75rem)] left-[7px] top-3 w-px origin-top bg-primary-600 dark:bg-primary-300"
+              aria-hidden="true"
+            />
+            {milestones.map((m) => (
+              <li key={m.title} data-milestone data-lit="true" className="group relative pb-14 pl-12 last:pb-0">
+                <span
+                  className="absolute left-0 top-1.5 h-[15px] w-[15px] rounded-full bg-[rgb(var(--surface))] ring-2 ring-dark-900/15 transition-[background-color,box-shadow] duration-500 group-data-[lit=true]:bg-primary-600 group-data-[lit=true]:ring-primary-600/30 dark:ring-white/20 dark:group-data-[lit=true]:bg-primary-300 dark:group-data-[lit=true]:ring-primary-300/30"
+                  aria-hidden="true"
+                />
+                <p className="font-display text-sm font-semibold tabular-nums text-subtle transition-colors duration-500 group-data-[lit=true]:text-primary-700 dark:group-data-[lit=true]:text-primary-300">
+                  {m.year}
                 </p>
-              </Card>
+                <h3 className="mt-1 font-display text-2xl font-semibold text-dark-950 dark:text-white md:text-3xl">{m.title}</h3>
+                <p className="mt-2 text-muted">{m.desc}</p>
+              </li>
             ))}
-          </div>
-        </div>
-      </section>
+          </ol>
+        </section>
 
-      {/* Timeline Section */}
-      <section className="section-padding bg-slate-50/50 dark:bg-slate-900/50">
-        <div className="container-custom">
-          <SectionHeading 
-            badge="Our Journey"
-            title="Company Milestones"
-            subtitle="Key moments that shaped SL into what it is today"
-          />
+        <section aria-labelledby="values-title" className="hairline mt-24 border-t pt-20 md:mt-32 md:pt-28">
+          <h2 id="values-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-5xl">
+            What we value
+          </h2>
+          <dl className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {values.map((v) => (
+              <div key={v.title} className="hairline border-t pt-5">
+                <dt className="font-display text-xl font-semibold text-dark-950 dark:text-white">{v.title}</dt>
+                <dd className="mt-2 text-muted">{v.desc}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
-          <div className="max-w-4xl mx-auto">
-            <div className="relative">
-              {/* Timeline Line */}
-              <div className="absolute left-8 md:left-1/2 transform md:-translate-x-1/2 top-0 bottom-0 w-0.5 bg-slate-200 dark:bg-slate-700" />
-
-              {milestones.map((milestone, index) => (
-                <motion.div
-                  key={milestone.year}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className={`relative flex items-start mb-12 ${
-                    index % 2 === 0 ? 'md:flex-row-reverse' : ''
-                  }`}
+        <section aria-labelledby="team-title" className="hairline mt-24 border-t pt-20 md:mt-32 md:pt-28">
+          <h2 id="team-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-5xl">
+            The team
+          </h2>
+          <p className="mt-4 max-w-xl text-lead text-muted">The people who run SL, across design, engineering, operations and finance.</p>
+          <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 sm:gap-y-12 lg:grid-cols-4">
+            {team.map((person) => (
+              <li key={person.name} className="flex gap-5 sm:block">
+                <span
+                  className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-primary-50 font-display text-base font-semibold text-primary-800 ring-1 ring-primary-600/15 dark:bg-primary-400/10 dark:text-primary-200 dark:ring-primary-300/20"
+                  aria-hidden="true"
                 >
-                  <div className="flex-1 md:px-8 pl-20 md:pl-0">
-                    <div className={`${index % 2 === 0 ? 'md:text-left' : 'md:text-right'}`}>
-                      <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 mb-2">
-                        {milestone.year}
-                      </span>
-                      <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
-                        {milestone.title}
-                      </h3>
-                      <p className="text-slate-600 dark:text-slate-400">
-                        {milestone.description}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="absolute left-4 md:left-1/2 transform md:-translate-x-1/2 w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center z-10">
-                    <Calendar className="w-4 h-4 text-white" />
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Team Section */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <SectionHeading 
-            badge="Leadership"
-            title="Meet Our Team"
-            subtitle="The visionaries behind SL's success"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {team.map((member, index) => (
-              <motion.div
-                key={member.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="group"
-              >
-                <div className="relative mb-6">
-                  <div className={`aspect-square rounded-2xl ${member.color} opacity-10 dark:opacity-20 flex items-center justify-center group-hover:opacity-100 group-hover:[&>span]:text-white transition-all duration-300`}>
-                    <span className="text-5xl font-bold text-slate-400 dark:text-slate-500 transition-colors duration-300">{member.avatar}</span>
-                  </div>
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-slate-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  {person.initials}
+                </span>
+                <div>
+                  <h3 className="font-display text-xl font-semibold text-dark-950 dark:text-white sm:mt-5">{person.name}</h3>
+                  <p className="mt-1 text-sm font-medium text-primary-700 dark:text-primary-300">{person.role}</p>
+                  {person.bio && <p className="mt-3 text-muted">{person.bio}</p>}
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
-                  {member.name}
-                </h3>
-                <p className="text-indigo-600 dark:text-indigo-400 font-medium mb-2">
-                  {member.role}
-                </p>
-                <p className="text-slate-600 dark:text-slate-400 text-sm">
-                  {member.bio}
-                </p>
-              </motion.div>
+              </li>
             ))}
-          </div>
-        </div>
-      </section>
+          </ul>
+        </section>
 
-      {/* CTA Section */}
-      <section className="section-padding relative overflow-hidden">
-        <div className="absolute inset-0 bg-indigo-600 opacity-5" />
-        <div className="container-custom relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-6">
-                Join Our Team
-              </h2>
-              <p className="text-lg text-slate-600 dark:text-slate-400 mb-8">
-                We're always looking for talented individuals who share our passion for technology and innovation.
-              </p>
-              <a href="/careers" className="inline-flex items-center px-6 py-3 rounded-lg font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-all duration-300 shadow-lg shadow-indigo-600/25 hover:shadow-indigo-600/40">
-                View Open Positions
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </a>
-            </motion.div>
+        <section aria-labelledby="join-title" className="mt-24 md:mt-32">
+          <div className="card px-6 py-12 sm:px-10 md:px-14 md:py-16">
+            <h2 id="join-title" className="max-w-2xl font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-5xl md:leading-[1.05]">
+              Work with us
+            </h2>
+            <p className="mt-5 max-w-xl text-lead text-muted">
+              We&apos;re always looking for people who enjoy building software. See the roles open now.
+            </p>
+            <Button to="/careers" size="lg" className="mt-8">
+              See open roles
+              <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            </Button>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   )
 }
