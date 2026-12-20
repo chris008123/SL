@@ -223,7 +223,7 @@ export default function Home() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         gsap
           .timeline({ delay: 0.15 })
-          .from(qa('[data-hero-line-inner]'), { yPercent: 110, duration: 1.2, ease: 'expo.out', stagger: 0.12 })
+          .from(qa('[data-hero-line-inner]'), { yPercent: 140, duration: 1.2, ease: 'expo.out', stagger: 0.12 })
           .from(qa('[data-hero-intro]'), { y: 24, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1 }, '-=0.7')
 
         // Pinned for two screens of scrolling. Timeline units: 1 = a tenth of a screen.
@@ -422,7 +422,7 @@ export default function Home() {
 
             <h1 className="font-display text-[clamp(2.6rem,7.4vw,8rem)] font-semibold leading-[0.92] tracking-[-0.05em] text-dark-950 dark:text-white">
               {heroLines.map((line, i) => (
-                <span key={line} data-hero-line={i} className="block overflow-hidden pb-[0.08em]">
+                <span key={line} data-hero-line={i} className="-mb-[0.12em] -mt-[0.17em] block overflow-hidden pb-[0.2em] pt-[0.17em]">
                   <span data-hero-line-inner className="block">
                     {line}
                   </span>
