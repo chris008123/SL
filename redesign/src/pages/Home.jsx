@@ -74,7 +74,9 @@ const howWeWork = [
   { title: 'Security from the start', desc: 'Security checks are part of every build, from the first line of code.' },
 ]
 
-const workItems = [featuredProject, ...showcaseProjects.slice(0, 5)]
+// Chosen by the company (2026-12-20: Restaurant in place of E-commerce); the Work page lists everything.
+const homeWork = ['miuzicly', 'tutorly', 'rabi', 'uni-cam', 'restaurant']
+const workItems = [featuredProject, ...homeWork.map((id) => showcaseProjects.find((p) => p.id === id)).filter(Boolean)]
 
 // On phones the 3D sits behind the text, so text blocks get a soft backing there.
 const PHONE_PANEL = 'max-lg:rounded-3xl max-lg:bg-[rgb(var(--surface)/0.74)] max-lg:p-6 max-lg:backdrop-blur-sm'
