@@ -112,7 +112,8 @@ const heroLines = ['We build the software', 'your business runs on.']
 function WorkCard({ project }) {
   const live = project.liveUrl && project.liveUrl !== '#'
   return (
-    <article className="w-[82vw] shrink-0 snap-start sm:w-[58vw] lg:w-[min(38rem,42vw)]">
+    // On wide screens the card also follows the screen height, so the pinned Work section fits on short laptops.
+    <article className="w-[82vw] shrink-0 snap-start sm:w-[58vw] lg:w-[min(38rem,42vw,calc((100svh_-_29rem)_*_1.6))]">
       <div className="aspect-[16/10] overflow-hidden rounded-[1.75rem] bg-dark-100 ring-1 ring-dark-900/10 dark:bg-dark-900 dark:ring-white/10">
         <img
           data-work-img
@@ -130,7 +131,8 @@ function WorkCard({ project }) {
         <p className="shrink-0 text-sm text-subtle">{project.category}</p>
       </div>
       <p className="mt-3 line-clamp-2 max-w-xl text-muted">{project.description}</p>
-      <p className="mt-2 text-sm text-subtle">Built with {listFormat.format(project.tech)}</p>
+      {/* Short laptop screens drop this line so the pinned section fits; the Work page still lists it */}
+      <p className="mt-2 text-sm text-subtle lg:[@media(max-height:800px)]:hidden">Built with {listFormat.format(project.tech)}</p>
       {live ? (
         <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="link mt-3 inline-flex min-h-[44px] items-center gap-1.5">
           Visit {project.name}
@@ -563,7 +565,8 @@ export default function Home() {
         {/* ── Work: real projects, sliding past ─────────────── */}
         <div data-chapter="work">
           <section data-pin="work" aria-labelledby="work-title" className="relative overflow-hidden lg:h-screen">
-            <div className="flex h-full flex-col justify-center py-24 md:py-32 lg:py-0">
+            {/* Wide screens: centre below the bar; if it still overflows, overflow at the bottom, never cutting the heading */}
+            <div className="flex h-full flex-col justify-center py-24 md:py-32 lg:py-0 lg:pt-[4.5rem] lg:[justify-content:safe_center]">
               <div className="container-custom mb-10 flex items-end justify-between gap-6 lg:mb-12">
                 <div>
                   <h2 id="work-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-display-md">
