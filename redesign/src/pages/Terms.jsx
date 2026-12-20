@@ -1,7 +1,8 @@
 import LegalPage from '../components/LegalPage'
 
 // SL's terms of service. The wording is the company's own and was moved here unchanged (headings
-// in sentence case) when the page was restyled on 2026-12-19.
+// in sentence case) when the page was restyled on 2026-12-19. On 2026-12-20 the company asked for the
+// California governing-law clauses to be removed; section 9 keeps the general provisions.
 
 const sections = [
   {
@@ -77,10 +78,8 @@ const sections = [
     ],
   },
   {
-    title: '9. Governing law',
+    title: '9. General',
     content: [
-      'These terms shall be governed by and construed in accordance with the laws of California, United States.',
-      'Any disputes arising under these terms shall be subject to the exclusive jurisdiction of the courts in California.',
       'If any provision of these terms is found to be unenforceable, the remaining provisions remain in effect.',
       'Our failure to enforce any right or provision of these terms shall not constitute a waiver of such right.',
     ],
@@ -99,7 +98,7 @@ export default function Terms() {
   return (
     <LegalPage
       title="Terms of service"
-      updated="Last updated: February 1, 2024"
+      updated="Last updated: December 20, 2026"
       intro={'These Terms of Service ("Terms") govern your access to and use of SL\'s website and services. Please read these terms carefully before using our website or services. By accessing or using our services, you agree to be bound by these Terms and our Privacy Policy.'}
       sections={sections}
       question="Questions about these terms?"
