@@ -16,9 +16,9 @@ const footerLinks = {
   // Real projects only, like the Work page (the old product names were placeholders).
   Work: [
     { name: 'All projects', path: '/products' },
-    { name: 'LodgeNest App', path: '/products#featured-title' },
-    { name: 'Miuzicly', path: '/products#miuzicly-title' },
-    { name: 'Tutorly', path: '/products#tutorly-title' },
+    { name: 'LodgeNest App', path: '/products#lodgenest' },
+    { name: 'Miuzicly', path: '/products#miuzicly' },
+    { name: 'Tutorly', path: '/products#tutorly' },
   ],
 }
 
