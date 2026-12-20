@@ -18,7 +18,8 @@ export default function Layout({ children }) {
         key={pathname}
         id="main"
         tabIndex={-1}
-        className="flex-1 outline-none"
+        // At least one screen tall, like the loading placeholder, so the footer does not jump up when a short page (Unsubscribe, 404) arrives.
+        className="min-h-screen flex-1 outline-none"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
