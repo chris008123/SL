@@ -99,7 +99,8 @@ export default function Products() {
         </p>
 
         {/* Featured project, shown large */}
-        <article aria-labelledby="featured-title" className="mt-16 grid items-center gap-10 md:mt-24 lg:grid-cols-12 lg:gap-14">
+        {/* Links land on the whole block (id = project id), so the pictures are in view, not just the title */}
+        <article id={featuredProject.id} aria-labelledby="featured-title" className="mt-16 grid items-center gap-10 md:mt-24 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-7">
             <Screens project={featuredProject} eager />
           </div>
@@ -164,7 +165,7 @@ export default function Products() {
 
           <ul className="mt-12 grid gap-x-10 gap-y-16 md:grid-cols-2 md:gap-y-20">
             {shown.map((project) => (
-              <li key={project.id}>
+              <li key={project.id} id={project.id}>
                 <article aria-labelledby={`${project.id}-title`}>
                   <Screens project={project} />
                   <div className="mt-6 flex items-baseline justify-between gap-4">
