@@ -22,6 +22,8 @@ const isLive = (project) => Boolean(project.liveUrl && project.liveUrl !== '#')
 
 function VisitLink({ project }) {
   if (!isLive(project)) {
+    // Only phone apps are waiting on a store listing; a web project without a link shows nothing.
+    if (project.category !== 'Mobile App') return null
     return <p className="flex min-h-[44px] items-center text-sm text-subtle">App store listing coming soon</p>
   }
   return (
