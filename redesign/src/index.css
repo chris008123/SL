@@ -194,6 +194,14 @@
   }
 }
 
+/* SplitHeading line masks: tight display leading leaves descenders (g, y) and tall letters outside a
+   one-line mask, where they were cut off. Room above and below, given back by negative margins, keeps
+   the layout as it was. SplitHeading starts lines low enough to stay hidden in the extra room. */
+.split-line-mask {
+  padding-block: 0.17em;
+  margin-block: -0.17em;
+}
+
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
