@@ -31,7 +31,8 @@ export default function SplitHeading({
         aria: /^h[1-6]$/.test(Tag) ? 'auto' : 'none',
         onSplit(self) {
           return gsap.from(self.lines, {
-            yPercent: 115,
+            // Far enough down to clear the extra room in .split-line-mask (index.css).
+            yPercent: 140,
             duration: 1.1,
             ease: 'expo.out',
             stagger,
