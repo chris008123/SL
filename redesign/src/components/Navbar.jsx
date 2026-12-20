@@ -95,6 +95,14 @@ export default function Navbar() {
   // Close the menu on navigation.
   useEffect(() => setIsOpen(false), [location.pathname, location.hash])
 
+  // Wide screens show the pages in the bar and have no Menu button, so close the menu if the window grows.
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 1024px)')
+    const onChange = (e) => e.matches && setIsOpen(false)
+    wide.addEventListener('change', onChange)
+    return () => wide.removeEventListener('change', onChange)
+  }, [])
+
   // While the menu is open: the page behind can't scroll or take focus, and Escape closes it.
   useEffect(() => {
     if (!isOpen) return undefined
@@ -136,16 +144,42 @@ export default function Navbar() {
 
         <div
           className={`transition-[background-color,box-shadow] duration-500 ${
-            solid ? 'bg-[rgb(var(--surface)/0.78)] shadow-[0_1px_0_rgb(var(--line)/0.08)] backdrop-blur-xl' : 'bg-transparent'
+            solid
+              ? 'bg-[rgb(var(--surface)/0.78)] shadow-[0_1px_0_rgb(var(--line)/0.08)] backdrop-blur-xl'
+              : // At the top of a page a soft fade keeps the bar readable over busy heroes (the 3D core).
+                'bg-gradient-to-b from-[rgb(var(--surface)/0.72)] to-transparent'
           }`}
         >
-          <nav aria-label="Main" className="container-custom flex h-[4.5rem] items-center justify-between">
-            <Link to="/" className="flex h-11 items-center gap-3" aria-label="SL home">
-              <img src="/favicon.svg" alt="" width="28" height="42" className="h-9 w-auto" />
+          <nav aria-label="Main" className="container-custom flex h-[4.5rem] items-center justify-between gap-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+            <Link to="/" className="flex h-11 shrink-0 items-center gap-3" aria-label="SL home">
+              {/* The traced logo has dark navy shading that sinks into the dark theme; lift it a little there. */}
+              <img src="/favicon.svg" alt="" width="28" height="42" className="h-9 w-auto dark:brightness-125" />
               <span className="font-display text-xl font-semibold tracking-tight text-dark-950 dark:text-white">SL</span>
             </Link>
 
-            <div className="flex items-center gap-1 sm:gap-2">
+            {/* Wide screens: every page in view, the current one marked by a pill as well as colour */}
+            <ul className="hidden items-center gap-1 lg:flex">
+              {pages.slice(1).map((page) => {
+                const active = isActive(page.path)
+                return (
+                  <li key={page.path}>
+                    <Link
+                      to={page.path}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex h-11 items-center rounded-full px-4 text-[0.9375rem] font-medium transition-colors ${
+                        active
+                          ? 'bg-dark-900/[0.07] text-dark-950 dark:bg-white/[0.12] dark:text-white'
+                          : 'text-dark-700 hover:bg-dark-900/5 hover:text-dark-950 dark:text-dark-200 dark:hover:bg-white/10 dark:hover:text-white'
+                      }`}
+                    >
+                      {page.name}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+
+            <div className="flex shrink-0 items-center gap-1 justify-self-end sm:gap-2">
               <ThemeToggle />
               <Button to="/contact" size="sm" className="hidden sm:inline-flex" magnetic>
                 Start a project
@@ -156,7 +190,7 @@ export default function Navbar() {
                 onClick={() => setIsOpen((v) => !v)}
                 aria-expanded={isOpen}
                 aria-controls="site-menu"
-                className="flex h-11 items-center gap-3 rounded-full px-4 text-[0.9375rem] font-medium text-dark-900 transition-colors hover:bg-dark-900/5 dark:text-white dark:hover:bg-white/10"
+                className="flex h-11 items-center gap-3 rounded-full px-4 text-[0.9375rem] font-medium text-dark-900 transition-colors hover:bg-dark-900/5 dark:text-white dark:hover:bg-white/10 lg:hidden"
               >
                 <span>{isOpen ? 'Close' : 'Menu'}</span>
                 <MenuIcon open={isOpen} />
@@ -201,10 +235,25 @@ export default function Navbar() {
                         }`}
                       >
                         {page.name}
+                        {/* The current page gets a dot, so it is not marked by colour alone */}
+                        {isActive(page.path) && (
+                          <span className="h-[0.16em] w-[0.16em] shrink-0 self-center rounded-full bg-current" aria-hidden="true" />
+                        )}
                       </Link>
                     </motion.li>
                   ))}
                 </ul>
+                {/* Phones have no room for this in the bar; keep it in reach, right under the pages */}
+                <motion.div
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.18 + pages.length * 0.045, duration: 0.6, ease }}
+                  className="mt-8 sm:hidden"
+                >
+                  <Button to="/contact" size="lg" className="w-full">
+                    Start a project
+                  </Button>
+                </motion.div>
               </nav>
 
               <motion.div
@@ -247,9 +296,6 @@ export default function Navbar() {
                     </li>
                     <li className="text-muted">Unity Hall Street, Kumasi, Ghana</li>
                   </ul>
-                  <Button to="/contact" size="lg" className="mt-8 w-full sm:hidden">
-                    Start a project
-                  </Button>
                 </div>
               </motion.div>
             </div>
