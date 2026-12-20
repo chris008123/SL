@@ -13,11 +13,12 @@ const footerLinks = {
     { name: 'Contact', path: '/contact' },
   ],
   Services: pillars.map(({ name, path, dot }) => ({ name, path, dot })),
-  Products: [
-    { name: 'Our work', path: '/products' },
-    { name: 'CloudFlow', path: '/products#cloudflow' },
-    { name: 'AI Assistant', path: '/products#ai-assistant' },
-    { name: 'Security Shield', path: '/products#security' },
+  // Real projects only, like the Work page (the old product names were placeholders).
+  Work: [
+    { name: 'All projects', path: '/products' },
+    { name: 'LodgeNest', path: '/products#featured-title' },
+    { name: 'Miuzicly', path: '/products#miuzicly-title' },
+    { name: 'Tutorly', path: '/products#tutorly-title' },
   ],
 }
 
@@ -75,7 +76,7 @@ export default function Footer() {
         <div className="grid grid-cols-2 gap-10 md:grid-cols-4 lg:grid-cols-5">
           <div className="col-span-2">
             <Link to="/" className="inline-flex h-11 items-center gap-3" aria-label="SL home">
-              <img src="/favicon.svg" alt="" width="28" height="42" className="h-10 w-auto" />
+              <img src="/favicon.svg" alt="" width="28" height="42" className="h-10 w-auto dark:brightness-125" />
               <span className="font-display text-xl font-semibold text-dark-950 dark:text-white">SL</span>
             </Link>
             <p className="mt-4 max-w-sm text-muted">
