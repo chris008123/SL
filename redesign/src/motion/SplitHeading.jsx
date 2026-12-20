@@ -5,7 +5,8 @@ import { prefersReducedMotion } from './useReducedMotion'
 /**
  * A heading whose lines rise out of a mask when it scrolls into view
  * (or straight away with `immediate`, for page heroes).
- * SplitText keeps the full text in aria-label, so screen readers hear one heading.
+ * On headings SplitText keeps the full text in aria-label, so screen readers hear one heading.
+ * aria-label is not allowed on other tags (a <p>, say); whole-line splits read fine there as-is.
  */
 export default function SplitHeading({
   as: Tag = 'h2',
@@ -27,6 +28,7 @@ export default function SplitHeading({
         mask: 'lines',
         linesClass: 'split-line',
         autoSplit: true,
+        aria: /^h[1-6]$/.test(Tag) ? 'auto' : 'none',
         onSplit(self) {
           return gsap.from(self.lines, {
             yPercent: 115,
