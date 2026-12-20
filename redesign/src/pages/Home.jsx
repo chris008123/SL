@@ -137,9 +137,9 @@ function WorkCard({ project }) {
           <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           <span className="sr-only">(opens in a new tab)</span>
         </a>
-      ) : (
+      ) : project.category === 'Mobile App' ? (
         <p className="mt-3 flex min-h-[44px] items-center text-sm text-subtle">App store listing coming soon</p>
-      )}
+      ) : null}
     </article>
   )
 }
