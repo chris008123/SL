@@ -3,7 +3,8 @@
 
 export const featuredProject = {
   id: 'lodgenest',
-  name: 'LodgeNest',
+  // Named apart from the 'LodgeNest Website' card below, so each says which it is.
+  name: 'LodgeNest App',
   category: 'Mobile App',
   description:
     'Student housing for Ghana: students find hostels near campus, message managers and apply for a room, and managers run their hostels from the same app. Photos upload straight from the phone through signed Edge Functions.',
@@ -107,20 +108,6 @@ export const showcaseProjects = [
     tech: ['React', 'Groq API', 'Netlify Functions'],
     image: '/images/projects/sl-info.webp',
     // The Netlify site (sl-info-666c.netlify.app) is gone; link removed 2026-12-20.
-    caseStudyUrl: '#',
-  },
-  {
-    // The LodgeNest phone app, next to the other mobile apps. The featured LodgeNest entry above shows the website.
-    // Screens come from the LodgeNest marketing folder (2026-12-15/app: home, hostel page, chat).
-    id: 'lodgenest-app',
-    name: 'LodgeNest app',
-    category: 'Mobile App',
-    description:
-      'The LodgeNest app for Android and iPhone: students search hostels near campus, compare room types and prices, message the hostel manager and apply for a room.',
-    tech: ['React Native', 'Expo', 'Supabase'],
-    image: '/images/projects/lodgenest-app.webp',
-    // Not in the app stores yet; point this at the store listing when it is live.
-    liveUrl: '#',
     caseStudyUrl: '#',
   },
   {
