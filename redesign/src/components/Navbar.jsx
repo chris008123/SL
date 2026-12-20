@@ -144,7 +144,10 @@ export default function Navbar() {
 
         <div
           className={`transition-[background-color,box-shadow] duration-500 ${
-            solid
+            isOpen
+              ? // Over the open menu the bar is solid, so menu text scrolling under it never shows through the logo or Close.
+                'bg-[rgb(var(--surface))]'
+              : solid
               ? 'bg-[rgb(var(--surface)/0.78)] shadow-[0_1px_0_rgb(var(--line)/0.08)] backdrop-blur-xl'
               : // At the top of a page a soft fade keeps the bar readable over busy heroes (the 3D core).
                 'bg-gradient-to-b from-[rgb(var(--surface)/0.72)] to-transparent'
