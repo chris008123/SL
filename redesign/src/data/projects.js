@@ -84,7 +84,7 @@ export const showcaseProjects = [
     description: 'A modular knowledge management app with a full light/dark theme system built on CSS custom properties.',
     tech: ['React', 'TypeScript', 'Framer Motion'],
     image: '/images/projects/restaurant.webp',
-    liveUrl: 'https://restaurant-three-steel.vercel.app',
+    // The old URL (restaurant-three-steel.vercel.app) now serves someone else's site; link removed 2026-12-20.
     caseStudyUrl: '#',
   },
   {
@@ -94,7 +94,7 @@ export const showcaseProjects = [
     description: 'A department and role-matching tool used to onboard and organize new team members automatically.',
     tech: ['React', 'Groq API', 'Netlify Functions'],
     image: '/images/projects/sl-info.webp',
-    liveUrl: 'https://sl-info-666c.netlify.app',
+    // The Netlify site (sl-info-666c.netlify.app) is gone; link removed 2026-12-20.
     caseStudyUrl: '#',
   },
   {
