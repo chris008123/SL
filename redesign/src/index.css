@@ -24,6 +24,8 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    /* Keep the scrollbar's space when the menu locks scrolling, so the page does not jump sideways. */
+    scrollbar-gutter: stable;
     text-rendering: optimizeLegibility;
   }
 
