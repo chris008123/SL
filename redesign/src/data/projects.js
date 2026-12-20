@@ -98,6 +98,20 @@ export const showcaseProjects = [
     caseStudyUrl: '#',
   },
   {
+    // The LodgeNest phone app, next to the other mobile apps. The featured LodgeNest entry above shows the website.
+    // Screens come from the LodgeNest marketing folder (2026-12-15/app: home, hostel page, chat).
+    id: 'lodgenest-app',
+    name: 'LodgeNest app',
+    category: 'Mobile App',
+    description:
+      'The LodgeNest app for Android and iPhone: students search hostels near campus, compare room types and prices, message the hostel manager and apply for a room.',
+    tech: ['React Native', 'Expo', 'Supabase'],
+    image: '/images/projects/lodgenest-app.webp',
+    // Not in the app stores yet; point this at the store listing when it is live.
+    liveUrl: '#',
+    caseStudyUrl: '#',
+  },
+  {
     id: 'tamak',
     name: 'Tamak',
     category: 'Mobile App',
