@@ -569,7 +569,7 @@ export default function Home() {
           <section data-pin="work" aria-labelledby="work-title" className="relative overflow-hidden lg:h-screen">
             {/* Wide screens: centre below the bar; if it still overflows, overflow at the bottom, never cutting the heading */}
             <div className="flex h-full flex-col justify-center py-24 md:py-32 lg:py-0 lg:pt-[4.5rem] lg:[justify-content:safe_center]">
-              <div className="container-custom mb-10 flex items-end justify-between gap-6 lg:mb-12">
+              <div className="container-custom mb-10 flex items-end justify-between gap-6 lg:mb-12 lg:[@media(max-height:700px)]:mb-8">
                 <div>
                   <h2 id="work-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-display-md">
                     Recent work
