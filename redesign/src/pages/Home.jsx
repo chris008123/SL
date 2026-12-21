@@ -225,12 +225,16 @@ export default function Home() {
 
       // Hero, any screen size. Kept apart from the breakpoint block below so a resize never replays the entrance.
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        gsap
-          .timeline({ delay: 0.15 })
-          .from(qa('[data-hero-line-inner]'), { yPercent: 140, duration: 1.2, ease: 'expo.out', stagger: 0.12 })
-          // The headline has mostly landed by 0.3 s (expo.out), so the text below follows then rather than at 0.62 s:
-          // the hero reads as one movement and its text, the page's main content, shows about 0.3 s sooner.
-          .from(qa('[data-hero-intro]'), { y: 24, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1 }, 0.3)
+        // The entrance clock starts on the first frame the browser draws, not when this setup runs. This setup and the
+        // page's first layout are one long moment (about half a second on a phone); a clock started here ran through it,
+        // so the headline first showed already part-way up and the text arrived with it instead of after it.
+        const entrance = gsap
+          .timeline({ paused: true })
+          .from(qa('[data-hero-line-inner]'), { yPercent: 140, duration: 1.2, ease: 'expo.out', stagger: 0.12 }, 0.15)
+          // The headline has mostly landed 0.3 s in (expo.out), so the text below follows then (it used to wait 0.62 s):
+          // the hero reads as one movement and its text, the page's main content, shows sooner.
+          .from(qa('[data-hero-intro]'), { y: 24, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1 }, 0.45)
+        const startEntrance = requestAnimationFrame(() => entrance.play())
 
         // Pinned for two screens of scrolling. Timeline units: 1 = a tenth of a screen.
         // The 3D follows the same scroll through sceneState (fly-in ≈ 7–11, inside ≈ 11–15, pull back ≈ 15–21).
@@ -259,6 +263,7 @@ export default function Home() {
           )
         }
         tl.set({}, {}, 20)
+        return () => cancelAnimationFrame(startEntrance)
       })
 
       mm.add(
