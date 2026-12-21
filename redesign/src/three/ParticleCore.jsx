@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sceneState, sampleKeyframes, CAMERA_FAR } from './sceneState'
-import { buildShapes, random, SPIN, HALO, SHAPE } from './shapes'
+import { buildShape, random, SPIN, HALO, SHAPE, SHAPES } from './shapes'
 
 const damp = THREE.MathUtils.damp
 const FOV = 35 // must match the camera in CoreCanvas
@@ -121,7 +121,33 @@ const lerpTable = (table, i, f) => table[i] + (table[i + 1] - table[i]) * f
 export default function ParticleCore({ dark, quality }) {
   const size = useThree((s) => s.size)
   const count = quality.count
-  const shapes = useMemo(() => buildShapes(count), [count])
+  // Shape cache. The opening frame needs the orb and the first morph target, so those two are built now;
+  // a worker builds the rest off the main thread (building all ten here froze the hero entrance for ~0.3 s).
+  // A shape needed before the worker delivers it is built on the spot (shapeAt), exactly as before.
+  const shapes = useMemo(() => {
+    const list = new Array(SHAPES.length).fill(null)
+    list[0] = list[SHAPES.length - 1] = buildShape(0, count)
+    list[1] = buildShape(1, count)
+    return list
+  }, [count])
+  const shapeAt = (i) => shapes[i] ?? (shapes[i] = buildShape(i, count))
+
+  useEffect(() => {
+    const missing = shapes.flatMap((s, i) => (s ? [] : [i]))
+    if (!missing.length || typeof Worker === 'undefined') return undefined
+    let worker
+    try {
+      worker = new Worker(new URL('./shapes.worker.js', import.meta.url), { type: 'module' })
+    } catch {
+      return undefined // no worker: shapes are built on the spot as they are reached
+    }
+    worker.onmessage = ({ data }) => {
+      if (data.count === count && !shapes[data.index]) shapes[data.index] = { pos: data.pos, grp: data.grp }
+    }
+    worker.onerror = () => worker.terminate()
+    worker.postMessage({ count, indices: missing })
+    return () => worker.terminate()
+  }, [shapes, count])
   const target = useMemo(() => ({}), [])
   const outerRef = useRef()
   const innerRef = useRef()
@@ -196,8 +222,8 @@ export default function ParticleCore({ dark, quality }) {
 
   // Loads shape i into the "from" buffers and shape i + 1 into the "to" buffers.
   const loadPair = (i) => {
-    const a = shapes[i]
-    const b = shapes[i + 1]
+    const a = shapeAt(i)
+    const b = shapeAt(i + 1)
     const at = geometry.attributes
     at.position.array.set(a.pos)
     at.aTo.array.set(b.pos)

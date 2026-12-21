@@ -549,20 +549,12 @@ function path(count, seed) {
   ])
 }
 
-/** Builds every shape once. Returns them in `SHAPES` order. */
-export function buildShapes(count) {
-  const globe = orb(count, 11)
-  return [
-    globe,
-    rings(count, 12),
-    field(count, 13),
-    web(count, 14),
-    ai(count, 15),
-    cloud(count, 16),
-    security(count, 17),
-    cube(count, 18),
-    helix(count, 19),
-    path(count, 20),
-    globe,
-  ]
+// Builders in `SHAPES` order; the last shape ('orb-end') is the orb again. Seeds stay 11, 12, ... so every
+// shape is identical wherever it is built (here or in shapes.worker.js).
+const BUILDERS = [orb, rings, field, web, ai, cloud, security, cube, helix, path]
+
+/** Builds one shape, by its index in `SHAPES`. */
+export function buildShape(index, count) {
+  const k = index === SHAPES.length - 1 ? 0 : index
+  return BUILDERS[k](count, 11 + k)
 }
