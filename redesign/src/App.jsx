@@ -8,6 +8,8 @@ import Layout from './components/Layout'
 import RouteSEO from './components/RouteSEO'
 
 // Every page is its own chunk, so the 3D code on Home never loads on other pages.
+// Home stays lazy on purpose: loading it with the main bundle made the first paint about a second later on a slow
+// phone (one long render instead of the page frame first). vite.config.js starts Home's download early instead.
 const Home = lazy(() => import('./pages/Home'))
 const About = lazy(() => import('./pages/About'))
 const Services = lazy(() => import('./pages/Services'))
