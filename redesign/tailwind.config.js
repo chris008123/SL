@@ -55,9 +55,10 @@ export default {
         security: { DEFAULT: '#a855f7', ink: '#7e22ce', glow: '#c084fc' },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Lexend', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        // Self-hosted variable fonts (see main.jsx).
+        sans: ['Inter Variable', 'system-ui', 'sans-serif'],
+        display: ['Lexend Variable', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono Variable', 'monospace'],
       },
       fontSize: {
         // Display scale (Lexend). Line heights tighten as size grows.
