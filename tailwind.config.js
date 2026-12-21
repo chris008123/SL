@@ -1,9 +1,9 @@
 /** @type {import('tailwindcss').Config} */
+// SL redesign tokens.
+// Colour roles: primary (sky) = interactive, pillar colours = the four services,
+// accent (fuchsia) = brand gradient only, dark (slate) = surfaces and text.
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'class',
   theme: {
     extend: {
@@ -16,7 +16,7 @@ export default {
           400: '#38bdf8',
           500: '#0ea5e9',
           600: '#0284c7',
-          700: '#0369a1',
+          700: '#0369a1', // light-mode text and button fill: 5.9:1 on white
           800: '#075985',
           900: '#0c4a6e',
           950: '#082f49',
@@ -41,50 +41,65 @@ export default {
           300: '#cbd5e1',
           400: '#94a3b8',
           500: '#64748b',
-          600: '#475569',
+          600: '#475569', // light-mode secondary text: 7.6:1 on white
           700: '#334155',
           800: '#1e293b',
           900: '#0f172a',
           950: '#020617',
-        }
+        },
+        // The four service pillars. `ink` is the text-safe shade for light mode (>= 4.5:1 on white),
+        // `glow` the shade for dark mode (>= 7:1 on dark-950).
+        web: { DEFAULT: '#f97316', ink: '#c2410c', glow: '#fb923c' },
+        ai: { DEFAULT: '#3b82f6', ink: '#1d4ed8', glow: '#60a5fa' },
+        cloud: { DEFAULT: '#22c55e', ink: '#15803d', glow: '#4ade80' },
+        security: { DEFAULT: '#a855f7', ink: '#7e22ce', glow: '#c084fc' },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Lexend', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        // Self-hosted variable fonts (see main.jsx).
+        sans: ['Inter Variable', 'system-ui', 'sans-serif'],
+        display: ['Lexend Variable', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono Variable', 'monospace'],
       },
-      animation: {
-        'float': 'float 6s ease-in-out infinite',
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'gradient': 'gradient 8s ease infinite',
-        'slide-up': 'slideUp 0.5s ease-out',
-        'slide-down': 'slideDown 0.5s ease-out',
-        'fade-in': 'fadeIn 0.5s ease-out',
+      fontSize: {
+        // Display scale (Lexend). Line heights tighten as size grows.
+        'display-sm': ['2.375rem', { lineHeight: '1.1', letterSpacing: '-0.02em' }], // 38
+        'display-md': ['3rem', { lineHeight: '1.05', letterSpacing: '-0.025em' }], // 48
+        'display-lg': ['3.75rem', { lineHeight: '1.02', letterSpacing: '-0.03em' }], // 60
+        'display-xl': ['4.75rem', { lineHeight: '0.98', letterSpacing: '-0.035em' }], // 76
+        'display-2xl': ['6rem', { lineHeight: '0.95', letterSpacing: '-0.04em' }], // 96
+        lead: ['1.1875rem', { lineHeight: '1.6' }], // 19
+      },
+      borderRadius: {
+        // Radius follows hierarchy: chips 8, controls full pill, cards 24, panels 32.
+        chip: '0.5rem',
+        card: '1.5rem',
+        panel: '2rem',
+      },
+      boxShadow: {
+        card: '0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 24px 48px -24px rgb(2 6 23 / 0.35)',
+        lift: '0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 32px 64px -28px rgb(2 6 23 / 0.5)',
+        glow: '0 0 0 1px rgb(56 189 248 / 0.35), 0 12px 40px -12px rgb(56 189 248 / 0.55)',
+      },
+      transitionTimingFunction: {
+        out: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'in-out-soft': 'cubic-bezier(0.65, 0, 0.35, 1)',
+      },
+      maxWidth: {
+        prose: '68ch',
       },
       keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-20px)' },
+        sheen: {
+          '0%': { backgroundPosition: '0% 50%' },
+          '100%': { backgroundPosition: '200% 50%' },
         },
-        gradient: {
-          '0%, 100%': { backgroundPosition: '0% 50%' },
-          '50%': { backgroundPosition: '100% 50%' },
-        },
-        slideUp: {
-          '0%': { transform: 'translateY(20px)', opacity: '0' },
-          '100%': { transform: 'translateY(0)', opacity: '1' },
-        },
-        slideDown: {
-          '0%': { transform: 'translateY(-20px)', opacity: '0' },
-          '100%': { transform: 'translateY(0)', opacity: '1' },
-        },
-        fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
+        'page-in': {
+          from: { opacity: '0' },
         },
       },
-      backgroundSize: {
-        '300%': '300%',
+      animation: {
+        sheen: 'sheen 8s linear infinite',
+        // "backwards", not "both": once it ends nothing stays applied, so the page is not left as its own layer.
+        'page-in': 'page-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards',
       },
     },
   },

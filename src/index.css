@@ -2,63 +2,178 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─────────────────────────────────────────────────────────────
+   SL redesign: base layer
+   ───────────────────────────────────────────────────────────── */
 @layer base {
+  :root {
+    --surface: 248 250 252; /* dark-50 */
+    --surface-raised: 255 255 255;
+    --line: 15 23 42; /* used with low alpha */
+    --scene-fade: 248 250 252;
+    color-scheme: light;
+  }
+
+  .dark {
+    --surface: 2 6 23; /* dark-950 */
+    --surface-raised: 15 23 42; /* dark-900 */
+    --line: 226 232 240;
+    --scene-fade: 2 6 23;
+    color-scheme: dark;
+  }
+
   html {
-    @apply scroll-smooth;
+    -webkit-text-size-adjust: 100%;
+    /* Keep the scrollbar's space when the menu locks scrolling, so the page does not jump sideways. */
+    scrollbar-gutter: stable;
+    text-rendering: optimizeLegibility;
   }
-  
+
   body {
-    @apply bg-white dark:bg-dark-950 text-dark-900 dark:text-dark-50 transition-colors duration-300;
+    @apply bg-[rgb(var(--surface))] text-dark-900 dark:text-dark-50 text-base leading-relaxed;
+    font-feature-settings: 'cv11', 'ss01';
   }
-  
+
+  h1, h2, h3, h4 {
+    @apply font-display text-balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   ::selection {
-    @apply bg-primary-500/30;
+    @apply bg-primary-400/30;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary-500 ring-offset-2 ring-offset-[rgb(var(--surface))];
+  }
+
+  /* Lenis needs native smooth scrolling off; it handles smoothing itself. */
+  html.lenis, html.lenis body {
+    height: auto;
   }
 }
 
+/* ─────────────────────────────────────────────────────────────
+   Components shared by every page
+   ───────────────────────────────────────────────────────────── */
 @layer components {
-  .btn-primary {
-    @apply inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-white bg-primary-600 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-dark-900 transition-all duration-200 shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5;
-  }
-  
-  .btn-secondary {
-    @apply inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-dark-700 dark:text-dark-200 bg-dark-100 dark:bg-dark-800 rounded-lg hover:bg-dark-200 dark:hover:bg-dark-700 focus:outline-none focus:ring-2 focus:ring-dark-500 focus:ring-offset-2 dark:focus:ring-offset-dark-900 transition-all duration-200;
-  }
-  
-  .btn-outline {
-    @apply inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-primary-600 dark:text-primary-400 border-2 border-primary-600 dark:border-primary-400 rounded-lg hover:bg-primary-600 hover:text-white dark:hover:bg-primary-400 dark:hover:text-dark-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 dark:focus:ring-offset-dark-900 transition-all duration-200;
-  }
-  
-  .card {
-    @apply bg-white dark:bg-dark-900 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-dark-100 dark:border-dark-800;
-  }
-  
-  .card-hover {
-    @apply hover:-translate-y-1 hover:shadow-2xl;
-  }
-  
-  .section-padding {
-    @apply py-16 md:py-24 lg:py-32;
-  }
-  
   .container-custom {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
   }
-  
-  .gradient-text {
-    @apply bg-gradient-to-r from-primary-600 via-accent-500 to-primary-600 bg-clip-text text-transparent bg-300% animate-gradient;
+
+  .section-padding {
+    @apply py-20 md:py-28 lg:py-36;
   }
-  
-  .gradient-bg {
-    @apply bg-gradient-to-r from-primary-600 via-accent-500 to-primary-600;
+
+  /* Buttons: pill controls, 48px tall, 44px minimum hit area on every size. */
+  .btn {
+    @apply relative inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 text-[0.9375rem] font-semibold
+      transition-[background-color,color,box-shadow,transform] duration-300 ease-out
+      disabled:cursor-not-allowed disabled:opacity-50;
   }
-  
+
+  .btn-primary {
+    @apply btn bg-primary-700 text-white hover:bg-primary-800
+      dark:bg-primary-400 dark:text-dark-950 dark:hover:bg-primary-300 dark:hover:shadow-glow;
+  }
+
+  .btn-secondary {
+    @apply btn bg-dark-900/5 text-dark-900 ring-1 ring-inset ring-dark-900/10 hover:bg-dark-900/10
+      dark:bg-white/5 dark:text-white dark:ring-white/15 dark:hover:bg-white/10;
+  }
+
+  .btn-outline {
+    @apply btn text-primary-700 ring-1 ring-inset ring-primary-700/40 hover:bg-primary-700 hover:text-white
+      dark:text-primary-300 dark:ring-primary-300/40 dark:hover:bg-primary-300 dark:hover:text-dark-950;
+  }
+
+  .btn-ghost {
+    @apply btn text-dark-700 hover:bg-dark-900/5 dark:text-dark-200 dark:hover:bg-white/5;
+  }
+
+  /* Surfaces */
+  .card {
+    @apply rounded-card bg-white ring-1 ring-dark-900/[0.07] shadow-card
+      dark:bg-dark-900/60 dark:ring-white/[0.08] dark:backdrop-blur-md;
+  }
+
+  .card-hover {
+    @apply transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-lift;
+  }
+
   .glass {
-    @apply bg-white/70 dark:bg-dark-900/70 backdrop-blur-xl;
+    @apply bg-white/70 backdrop-blur-xl dark:bg-dark-950/60;
   }
-  
+
   .glass-card {
-    @apply glass rounded-2xl border border-dark-100/50 dark:border-dark-800/50;
+    @apply glass rounded-card ring-1 ring-dark-900/[0.06] dark:ring-white/[0.08];
+  }
+
+  /* Brand gradient: sky to fuchsia. Text version keeps a solid fallback colour. */
+  .gradient-bg {
+    @apply bg-gradient-to-br from-primary-600 via-primary-500 to-accent-500;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary-600 via-accent-500 to-primary-600 bg-clip-text text-transparent
+      dark:from-primary-300 dark:via-accent-300 dark:to-primary-300;
+    background-size: 200% 100%;
+  }
+
+  /* The four-pillar thread gradient, from the original hero shimmer. */
+  .pillar-text {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(90deg, #c2410c, #1d4ed8 33%, #15803d 66%, #7e22ce);
+  }
+  .dark .pillar-text {
+    background-image: linear-gradient(90deg, #fb923c, #60a5fa 33%, #4ade80 66%, #c084fc);
+  }
+
+  /* Hairline used to separate groups; never decorative. */
+  .hairline {
+    @apply border-dark-900/10 dark:border-white/10;
+  }
+
+  /* Type helpers */
+  .text-muted {
+    @apply text-dark-600 dark:text-dark-300;
+  }
+
+  .text-subtle {
+    @apply text-dark-500 dark:text-dark-400;
+  }
+
+  .kicker {
+    @apply inline-flex items-center gap-2 text-sm font-medium text-primary-700 dark:text-primary-300;
+  }
+
+  .link {
+    @apply font-semibold text-primary-700 underline-offset-4 hover:underline dark:text-primary-300;
+  }
+
+  /* Form fields: 48px tall, a clear ring on focus, red ring when invalid. */
+  .field {
+    @apply block min-h-[48px] w-full rounded-xl bg-white px-4 py-3 text-base text-dark-950 ring-1 ring-dark-900/15
+      transition-shadow placeholder:text-dark-400 focus:outline-none focus:ring-2 focus:ring-primary-600
+      dark:bg-dark-900/70 dark:text-white dark:ring-white/15 dark:placeholder:text-dark-500 dark:focus:ring-primary-300;
+  }
+  .field[aria-invalid='true'] {
+    @apply ring-2 ring-red-600 dark:ring-red-400;
+  }
+
+  /* Legacy decorative tiles from the current site, restyled to the pillar colours. */
+  .shimmer-tile {
+    @apply relative overflow-hidden;
+  }
+  .shimmer-tile-orange { background: linear-gradient(135deg, #fb923c 0%, #c2410c 100%); }
+  .shimmer-tile-blue { background: linear-gradient(135deg, #60a5fa 0%, #1d4ed8 100%); }
+  .shimmer-tile-green { background: linear-gradient(135deg, #4ade80 0%, #15803d 100%); }
+  .shimmer-tile-purple { background: linear-gradient(135deg, #c084fc 0%, #7e22ce 100%); }
+  .shimmer-text {
+    @apply pillar-text;
   }
 }
 
@@ -66,47 +181,47 @@
   .text-balance {
     text-wrap: balance;
   }
-  
-  .animate-delay-100 {
-    animation-delay: 100ms;
+
+  .mask-fade-b {
+    -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent);
+    mask-image: linear-gradient(to bottom, black 70%, transparent);
   }
-  
-  .animate-delay-200 {
-    animation-delay: 200ms;
+
+  .perspective {
+    perspective: 1200px;
   }
-  
-  .animate-delay-300 {
-    animation-delay: 300ms;
-  }
-  
-  .animate-delay-400 {
-    animation-delay: 400ms;
-  }
-  
-  .animate-delay-500 {
-    animation-delay: 500ms;
+
+  .preserve-3d {
+    transform-style: preserve-3d;
   }
 }
 
-/* Custom scrollbar */
+/* SplitHeading line masks: tight display leading leaves descenders (g, y) and tall letters outside a
+   one-line mask, where they were cut off. Room above and below, given back by negative margins, keeps
+   the layout as it was. SplitHeading starts lines low enough to stay hidden in the extra room. */
+.split-line-mask {
+  padding-block: 0.17em;
+  margin-block: -0.17em;
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
-
 ::-webkit-scrollbar-track {
-  @apply bg-dark-100 dark:bg-dark-800;
+  background: rgb(var(--surface));
 }
-
 ::-webkit-scrollbar-thumb {
-  @apply bg-dark-300 dark:bg-dark-600 rounded-full;
+  @apply rounded-full border-[3px] border-solid border-transparent bg-dark-300 bg-clip-padding dark:bg-dark-700;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-dark-400 dark:bg-dark-500;
-}
-
-/* Focus visible styles */
-:focus-visible {
-  @apply outline-none ring-2 ring-primary-500 ring-offset-2 dark:ring-offset-dark-900;
+/* Reduced motion: stop CSS animation everywhere; JS motion checks the same query. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

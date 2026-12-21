@@ -1,10 +1,12 @@
-import { motion } from 'framer-motion'
-import { FileText, Mail, ArrowLeft } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import LegalPage from '../components/LegalPage'
+
+// SL's terms of service. The wording is the company's own and was moved here unchanged (headings
+// in sentence case) when the page was restyled on 2026-12-19. On 2026-12-20 the company asked for the
+// California governing-law clauses to be removed; section 9 keeps the general provisions.
 
 const sections = [
   {
-    title: '1. Acceptance of Terms',
+    title: '1. Acceptance of terms',
     content: [
       'By accessing and using this website, you accept and agree to be bound by the terms and provision of this agreement.',
       'If you do not agree to abide by these terms, please do not use this website.',
@@ -13,7 +15,7 @@ const sections = [
     ],
   },
   {
-    title: '2. Use of Services',
+    title: '2. Use of services',
     content: [
       'Our services are intended for business purposes. By using our services, you represent that you are at least 18 years old.',
       'You agree not to use our services for any illegal or unauthorized purpose.',
@@ -22,7 +24,7 @@ const sections = [
     ],
   },
   {
-    title: '3. Intellectual Property',
+    title: '3. Intellectual property',
     content: [
       'All content, features, and functionality on this website are owned by SL and are protected by international copyright laws.',
       'The trademarks, logos, and service marks displayed on this site are the property of SL or third parties.',
@@ -31,7 +33,7 @@ const sections = [
     ],
   },
   {
-    title: '4. User Content',
+    title: '4. User content',
     content: [
       'By submitting content to our website (such as comments or contact form submissions), you grant SL a worldwide, royalty-free license.',
       'You retain ownership of your content but grant us the right to use, modify, and display it.',
@@ -49,7 +51,7 @@ const sections = [
     ],
   },
   {
-    title: '6. Limitation of Liability',
+    title: '6. Limitation of liability',
     content: [
       'In no event shall SL be liable for any indirect, incidental, special, consequential, or punitive damages.',
       'Our total liability to you for any claims arising from your use of services shall not exceed the amount paid by you.',
@@ -76,16 +78,14 @@ const sections = [
     ],
   },
   {
-    title: '9. Governing Law',
+    title: '9. General',
     content: [
-      'These terms shall be governed by and construed in accordance with the laws of California, United States.',
-      'Any disputes arising under these terms shall be subject to the exclusive jurisdiction of the courts in California.',
       'If any provision of these terms is found to be unenforceable, the remaining provisions remain in effect.',
       'Our failure to enforce any right or provision of these terms shall not constitute a waiver of such right.',
     ],
   },
   {
-    title: '10. Contact Information',
+    title: '10. Contact information',
     content: [
       'If you have questions about these terms, please contact us.',
       'Our legal team can be reached at techsl9181@gmail.com.',
@@ -96,81 +96,13 @@ const sections = [
 
 export default function Terms() {
   return (
-    <div className="min-h-screen pt-24 pb-16">
-      <div className="container-custom">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          {/* Header */}
-          <div className="mb-12">
-            <Link to="/" className="inline-flex items-center text-primary-600 dark:text-primary-400 hover:underline mb-6">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Home
-            </Link>
-            <div className="flex items-center mb-4">
-              <div className="w-14 h-14 rounded-xl gradient-bg flex items-center justify-center mr-4">
-                <FileText className="w-7 h-7 text-white" />
-              </div>
-              <h1 className="text-4xl font-bold text-dark-900 dark:text-white">
-                Terms of Service
-              </h1>
-            </div>
-            <p className="text-lg text-dark-600 dark:text-dark-400">
-              Last updated: February 1, 2024
-            </p>
-          </div>
-
-          {/* Intro */}
-          <div className="bg-dark-50 dark:bg-dark-900 rounded-2xl p-6 mb-12">
-            <p className="text-dark-700 dark:text-dark-300">
-              These Terms of Service ("Terms") govern your access to and use of SL's website and services. 
-              Please read these terms carefully before using our website or services. By accessing or using our services, 
-              you agree to be bound by these Terms and our Privacy Policy.
-            </p>
-          </div>
-
-          {/* Content */}
-          <div className="space-y-12">
-            {sections.map((section, index) => (
-              <motion.div
-                key={section.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <h2 className="text-2xl font-bold text-dark-900 dark:text-white mb-4">
-                  {section.title}
-                </h2>
-                <ul className="space-y-3">
-                  {section.content.map((item, itemIndex) => (
-                    <li key={itemIndex} className="flex items-start">
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary-500 mt-2 mr-3 flex-shrink-0" />
-                      <span className="text-dark-600 dark:text-dark-400">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Contact CTA */}
-          <div className="mt-12 p-8 rounded-2xl gradient-bg text-center">
-            <h3 className="text-2xl font-bold text-white mb-4">
-              Questions About These Terms?
-            </h3>
-            <p className="text-primary-100 mb-6">
-              If you have any questions or concerns about these terms of service, please contact our legal team.
-            </p>
-            <a href="/contact" className="inline-flex items-center px-6 py-3 bg-white text-primary-600 rounded-lg font-semibold hover:shadow-lg transition-shadow">
-              <Mail className="w-5 h-5 mr-2" />
-              Contact Us
-            </a>
-          </div>
-        </motion.div>
-      </div>
-    </div>
+    <LegalPage
+      title="Terms of service"
+      updated="Last updated: December 20, 2026"
+      intro={'These Terms of Service ("Terms") govern your access to and use of SL\'s website and services. Please read these terms carefully before using our website or services. By accessing or using our services, you agree to be bound by these Terms and our Privacy Policy.'}
+      sections={sections}
+      question="Questions about these terms?"
+      email="techsl9181@gmail.com"
+    />
   )
 }

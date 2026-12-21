@@ -2,29 +2,34 @@ import { createContext, useContext, useEffect, useState } from 'react'
 
 const ThemeContext = createContext()
 
+// Dark is the default. A visitor's own choice is kept under this key, written only when they
+// use the theme switch. (The old site saved "theme" on every first visit, so it is not a choice.)
+// index.html reads the same key before the first paint, so keep the two in step.
+const STORAGE_KEY = 'sl-theme'
+
+function readSavedTheme() {
+  try {
+    return localStorage.getItem(STORAGE_KEY)
+  } catch {
+    return null // storage blocked (some private modes): fall back to the default
+  }
+}
+
 export function ThemeProvider({ children }) {
-  const [darkMode, setDarkMode] = useState(() => {
-    // Check local storage or system preference
-    const saved = localStorage.getItem('theme')
-    if (saved) {
-      return saved === 'dark'
-    }
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-  })
+  const [darkMode, setDarkMode] = useState(() => readSavedTheme() !== 'light')
 
   useEffect(() => {
-    const root = window.document.documentElement
-    if (darkMode) {
-      root.classList.add('dark')
-      localStorage.setItem('theme', 'dark')
-    } else {
-      root.classList.remove('dark')
-      localStorage.setItem('theme', 'light')
-    }
+    document.documentElement.classList.toggle('dark', darkMode)
   }, [darkMode])
 
   const toggleTheme = () => {
-    setDarkMode(prev => !prev)
+    const next = !darkMode
+    setDarkMode(next)
+    try {
+      localStorage.setItem(STORAGE_KEY, next ? 'dark' : 'light')
+    } catch {
+      // storage blocked: the switch still works for this visit
+    }
   }
 
   return (

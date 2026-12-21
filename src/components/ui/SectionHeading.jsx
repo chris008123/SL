@@ -1,39 +1,37 @@
-import { motion } from 'framer-motion'
+import SplitHeading from '../../motion/SplitHeading'
+import Reveal from '../../motion/Reveal'
 
-export default function SectionHeading({ 
-  title, 
-  subtitle, 
-  badge, 
-  align = 'center',
-  className = '' 
+/**
+ * Section title + optional supporting line.
+ * The old `badge` eyebrow is not shown: it repeated the title in smaller words.
+ * Pass `kicker` only when it adds information the title does not (a count, a date, a place).
+ */
+export default function SectionHeading({
+  title,
+  subtitle,
+  kicker,
+  align = 'left',
+  as = 'h2',
+  className = '',
+  // eslint-disable-next-line no-unused-vars
+  badge,
 }) {
-  const alignment = {
-    left: 'text-left',
-    center: 'text-center',
-    right: 'text-right',
-  }
+  const centered = align === 'center'
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-      className={`mb-12 ${alignment[align]} ${className}`}
-    >
-      {badge && (
-        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 mb-4">
-          {badge}
-        </span>
-      )}
-      <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-dark-900 dark:text-white mb-4">
+    <div className={`mb-12 md:mb-16 ${centered ? 'mx-auto max-w-3xl text-center' : 'max-w-3xl'} ${className}`}>
+      {kicker && <p className="kicker mb-4">{kicker}</p>}
+      <SplitHeading
+        as={as}
+        className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-display-md"
+      >
         {title}
-      </h2>
+      </SplitHeading>
       {subtitle && (
-        <p className="text-lg md:text-xl text-dark-600 dark:text-dark-400 max-w-3xl mx-auto">
+        <Reveal as="p" delay={0.15} y={16} className={`mt-5 text-lead text-muted ${centered ? 'mx-auto' : ''} max-w-2xl`}>
           {subtitle}
-        </p>
+        </Reveal>
       )}
-    </motion.div>
+    </div>
   )
 }

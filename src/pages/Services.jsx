@@ -1,388 +1,294 @@
-import { motion } from 'framer-motion'
-import { 
-  Code, Cpu, Cloud, Shield, BarChart3, Globe, Smartphone, Database,
-  CheckCircle, ArrowRight, Layers, Zap, Lock, Server, Palette, LineChart,
-  Terminal, Monitor, Megaphone 
-} from 'lucide-react'
-import SectionHeading from '../components/ui/SectionHeading'
-import Card from '../components/ui/Card'
+import useActiveSection from '../hooks/useActiveSection'
+import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
+import Button from '../components/ui/Button'
+import CoreFallback from '../three/CoreFallback'
+import { steps } from '../data/process'
 
+// The eight services, grouped under the four colours the whole site uses for web, AI, cloud and security.
+const PILLARS = [
+  { id: 'web', name: 'Websites and apps', ink: 'text-web-ink dark:text-web-glow', inkWide: 'lg:text-web-ink lg:dark:text-web-glow', dot: 'bg-web' },
+  { id: 'ai', name: 'AI and data', ink: 'text-ai-ink dark:text-ai-glow', inkWide: 'lg:text-ai-ink lg:dark:text-ai-glow', dot: 'bg-ai' },
+  { id: 'cloud', name: 'Cloud and backend', ink: 'text-cloud-ink dark:text-cloud-glow', inkWide: 'lg:text-cloud-ink lg:dark:text-cloud-glow', dot: 'bg-cloud' },
+  { id: 'security', name: 'Security', ink: 'text-security-ink dark:text-security-glow', inkWide: 'lg:text-security-ink lg:dark:text-security-glow', dot: 'bg-security' },
+]
+
+// `form` is the value the contact form's service list uses, so "Ask about" links can preselect it.
 const services = [
   {
     id: 'web-dev',
-    icon: Code,
-    title: 'Web Development',
-    shortDesc: 'Custom web applications built with modern frameworks',
-    fullDesc: 'We build scalable, performant, and secure web applications using the latest technologies. From corporate websites to complex enterprise solutions, we deliver experiences that delight users and drive business growth.',
+    pillar: 'web',
+    title: 'Web development',
+    ask: 'web development',
+    form: 'Web Development',
+    desc: 'Websites and web apps that work on any phone or laptop, from a company site to an online shop, a booking system or a dashboard. We host them and keep them up to date after launch.',
     features: [
-      'React & Next.js Development',
-      'Node.js & Express Backend',
-      'Progressive Web Apps (PWA)',
-      'E-commerce Solutions',
-      'CMS Development',
-      'API Integration & Development',
+      'React and Next.js sites',
+      'Node.js and Express backends',
+      'Web apps that install like a phone app (PWA)',
+      'Online shops',
+      'Pages you can edit yourself (CMS)',
+      'Connections to payments, maps and other services',
     ],
-    benefits: [
-      'Improved user engagement',
-      'Higher conversion rates',
-      'Better SEO performance',
-      'Reduced maintenance costs',
-    ],
-    technologies: ['React', 'Next.js', 'TypeScript', 'Node.js', 'GraphQL', 'PostgreSQL'],
-    caseStudy: { client: 'Fortune 500 Retailer', result: '40% increase in conversions' },
-  },
-  {
-    id: 'ai-ml',
-    icon: Cpu,
-    title: 'AI & Machine Learning',
-    shortDesc: 'Intelligent solutions that learn and adapt',
-    fullDesc: 'Harness the power of artificial intelligence to automate processes, gain insights from data, and create personalized experiences. Our AI solutions are designed to solve real business problems.',
-    features: [
-      'Custom ML Model Development',
-      'Natural Language Processing',
-      'Computer Vision Solutions',
-      'Predictive Analytics',
-      'Chatbot Development',
-      'Recommendation Systems',
-    ],
-    benefits: [
-      'Automated decision making',
-      'Cost reduction through automation',
-      'Enhanced customer experiences',
-      'Competitive advantage',
-    ],
-    technologies: ['Python', 'TensorFlow', 'PyTorch', 'scikit-learn', 'OpenAI', 'Hugging Face'],
-    caseStudy: { client: 'FinTech Startup', result: '60% reduction in support tickets' },
-  },
-  {
-    id: 'cloud',
-    icon: Cloud,
-    title: 'Cloud Solutions',
-    shortDesc: 'Scalable infrastructure for modern applications',
-    fullDesc: 'Modernize your infrastructure with cloud-native solutions. We help businesses migrate, build, and optimize their cloud presence for maximum efficiency and scalability.',
-    features: [
-      'Cloud Migration Strategy',
-      'Serverless Architecture',
-      'Container orchestration (K8s)',
-      'DevOps & CI/CD Pipelines',
-      'Multi-cloud Management',
-      'Cloud Cost Optimization',
-    ],
-    benefits: [
-      'Unlimited scalability',
-      'Reduced infrastructure costs',
-      'Improved reliability',
-      'Faster time to market',
-    ],
-    technologies: ['AWS', 'Azure', 'Google Cloud', 'Docker', 'Kubernetes', 'Terraform'],
-    caseStudy: { client: 'Healthcare Provider', result: '99.99% uptime achieved' },
-  },
-  {
-    id: 'security',
-    icon: Shield,
-    title: 'Cybersecurity',
-    shortDesc: 'Enterprise-grade protection for your assets',
-    fullDesc: 'Protect your business from evolving cyber threats with our comprehensive security solutions. We identify vulnerabilities, implement safeguards, and ensure compliance.',
-    features: [
-      'Penetration Testing',
-      'Security Audits & Compliance',
-      'Threat Modeling',
-      'Security Monitoring',
-      'Incident Response',
-      'Security Training',
-    ],
-    benefits: [
-      'Regulatory compliance',
-      'Reduced breach risk',
-      'Protected reputation',
-      'Customer trust',
-    ],
-    technologies: ['OWASP', 'Burp Suite', 'Nessus', 'Splunk', 'CrowdStrike', 'HashiCorp Vault'],
-    caseStudy: { client: 'Financial Institution', result: 'Zero security incidents' },
+    tools: ['React', 'Next.js', 'TypeScript', 'Node.js', 'GraphQL', 'PostgreSQL'],
   },
   {
     id: 'mobile',
-    icon: Smartphone,
-    title: 'Mobile App Development',
-    shortDesc: 'Native and cross-platform mobile experiences',
-    fullDesc: 'Create engaging mobile experiences that users love. We build performant iOS and Android applications, as well as cross-platform solutions that save time and resources.',
+    pillar: 'web',
+    title: 'Mobile apps',
+    ask: 'mobile apps',
+    form: 'Mobile Development',
+    desc: 'Apps for Android and iPhone. We often build one cross-platform app for both, which costs less to build and maintain, and write native code where a feature needs it.',
     features: [
-      'iOS Development (Swift/SwiftUI)',
-      'Android Development (Kotlin)',
-      'React Native Apps',
-      'Flutter Development',
-      'Mobile UI/UX Design',
-      'App Store Optimization',
+      'iPhone apps in Swift and SwiftUI',
+      'Android apps in Kotlin',
+      'React Native apps',
+      'Flutter apps',
+      'App design',
+      'App Store and Play Store listings',
     ],
-    benefits: [
-      'Larger mobile audience reach',
-      'Improved customer engagement',
-      'Brand visibility',
-      'Direct marketing channel',
-    ],
-    technologies: ['Swift', 'Kotlin', 'React Native', 'Flutter', 'Firebase', 'GraphQL'],
-    caseStudy: { client: 'Fitness Startup', result: '1M+ downloads in 6 months' },
-  },
-  {
-    id: 'data',
-    icon: BarChart3,
-    title: 'Data Analytics',
-    shortDesc: 'Turn data into actionable insights',
-    fullDesc: 'Transform your raw data into strategic insights. Our data analytics solutions help you understand your business better and make data-driven decisions.',
-    features: [
-      'Business Intelligence Dashboards',
-      'Data Warehousing',
-      'ETL Pipeline Development',
-      'Real-time Analytics',
-      'Data Visualization',
-      'ML-powered Analytics',
-    ],
-    benefits: [
-      'Better decision making',
-      'Identify market trends',
-      'Optimize operations',
-      'Predict future outcomes',
-    ],
-    technologies: ['Python', 'SQL', 'Tableau', 'Power BI', 'Apache Spark', 'dbt'],
-    caseStudy: { client: 'E-commerce Giant', result: '25% increase in sales' },
+    tools: ['Swift', 'Kotlin', 'React Native', 'Flutter', 'Firebase', 'GraphQL'],
   },
   {
     id: 'design',
-    icon: Palette,
-    title: 'UI/UX Design',
-    shortDesc: 'User-centered design that converts',
-    fullDesc: 'Create intuitive and beautiful interfaces that users love. Our design process is rooted in research and data, ensuring solutions that meet real user needs.',
+    pillar: 'web',
+    title: 'UI and UX design',
+    ask: 'design',
+    form: 'UI/UX Design',
+    desc: 'Screens people understand the first time they use them. We research how people work, test the flow with them, and hand developers a design system to build from.',
     features: [
-      'User Research & Testing',
-      'Wireframing & Prototyping',
-      'UI Design Systems',
-      'Interaction Design',
-      'Accessibility Design',
-      'Design Audits',
+      'User research and testing',
+      'Wireframes and clickable prototypes',
+      'Design systems',
+      'Interaction design',
+      'Accessible design',
+      'Reviews of existing designs',
     ],
-    benefits: [
-      'Improved user satisfaction',
-      'Higher conversion rates',
-      'Reduced support costs',
-      'Competitive differentiation',
+    tools: ['Figma', 'Adobe XD', 'Sketch', 'Framer', 'Principle', 'UsabilityHub'],
+  },
+  {
+    id: 'ai-ml',
+    pillar: 'ai',
+    title: 'AI and machine learning',
+    ask: 'AI',
+    form: 'AI & Machine Learning',
+    desc: 'AI that does a specific job in your business, such as answering customer questions, reading documents, sorting images or forecasting demand.',
+    features: [
+      'Custom machine learning models',
+      'Language processing: reading and writing text',
+      'Computer vision: images and video',
+      'Forecasting',
+      'Chatbots',
+      'Recommendations',
     ],
-    technologies: ['Figma', 'Adobe XD', 'Sketch', 'Framer', 'Principle', 'UsabilityHub'],
-    caseStudy: { client: 'SaaS Platform', result: '50% reduction in bounce rate' },
+    tools: ['Python', 'TensorFlow', 'PyTorch', 'scikit-learn', 'OpenAI', 'Hugging Face'],
+  },
+  {
+    id: 'data',
+    pillar: 'ai',
+    title: 'Data analytics',
+    ask: 'data analytics',
+    form: 'Data Analytics',
+    desc: 'Dashboards and reports built from the records you already keep, updated automatically instead of by hand.',
+    features: [
+      'Business dashboards',
+      'Data warehouses',
+      'Data pipelines (ETL)',
+      'Live analytics',
+      'Charts and reports',
+      'Analytics with machine learning',
+    ],
+    tools: ['Python', 'SQL', 'Tableau', 'Power BI', 'Apache Spark', 'dbt'],
+  },
+  {
+    id: 'cloud',
+    pillar: 'cloud',
+    title: 'Cloud hosting',
+    ask: 'cloud hosting',
+    form: 'Cloud Solutions',
+    desc: 'We move your systems to the cloud or build new ones there, set up automatic testing and deployment, and keep the monthly bill in check.',
+    features: [
+      'Cloud migration plans',
+      'Serverless systems',
+      'Containers and Kubernetes',
+      'Automatic testing and deployment (CI/CD)',
+      'Running across several cloud providers',
+      'Cutting cloud costs',
+    ],
+    tools: ['AWS', 'Azure', 'Google Cloud', 'Docker', 'Kubernetes', 'Terraform'],
   },
   {
     id: 'backend',
-    icon: Server,
-    title: 'API & Backend Systems',
-    shortDesc: 'Robust foundations for your applications',
-    fullDesc: 'Build scalable, secure, and performant backend systems that power your applications. From microservices to monoliths, we architect solutions that grow with your business.',
+    pillar: 'cloud',
+    title: 'APIs and backend systems',
+    ask: 'backend systems',
+    form: 'API & Backend',
+    desc: 'The servers, databases and APIs behind your apps, designed to stay fast as you grow and to connect with the systems you already use.',
     features: [
-      'RESTful & GraphQL APIs',
-      'Microservices Architecture',
-      'Database Design & Optimization',
-      'Authentication & Authorization',
-      'Real-time Systems',
-      'Legacy System Integration',
+      'REST and GraphQL APIs',
+      'Microservices',
+      'Database design and tuning',
+      'Sign-in and permissions',
+      'Real-time features such as chat and live updates',
+      'Connections to older systems',
     ],
-    benefits: [
-      'Scalable architecture',
-      'Better performance',
-      'Enhanced security',
-      'Easier maintenance',
+    tools: ['Node.js', 'Python', 'Go', 'PostgreSQL', 'MongoDB', 'Redis'],
+  },
+  {
+    id: 'security',
+    pillar: 'security',
+    title: 'Cybersecurity',
+    ask: 'security',
+    form: 'Cybersecurity',
+    desc: 'We find the weak points in your systems before attackers do, fix them, and help you meet the security rules your industry sets.',
+    features: [
+      'Penetration testing',
+      'Security audits and compliance',
+      'Threat modelling',
+      'Security monitoring',
+      'Incident response',
+      'Security training for staff',
     ],
-    technologies: ['Node.js', 'Python', 'Go', 'PostgreSQL', 'MongoDB', 'Redis'],
-    caseStudy: { client: 'API-first Company', result: '10x improvement in API response' },
+    tools: ['OWASP', 'Burp Suite', 'Nessus', 'Splunk', 'CrowdStrike', 'HashiCorp Vault'],
   },
 ]
 
-const processSteps = [
-  { step: '01', title: 'Discovery', desc: 'We learn about your business, goals, and challenges.' },
-  { step: '02', title: 'Strategy', desc: 'We create a tailored roadmap for your project.' },
-  { step: '03', title: 'Design', desc: 'We craft intuitive designs based on research.' },
-  { step: '04', title: 'Development', desc: 'Our experts build your solution with agile methods.' },
-  { step: '05', title: 'Testing', desc: 'Rigorous QA ensures quality and performance.' },
-  { step: '06', title: 'Launch', desc: 'We deploy and support your live product.' },
-]
+const pillarOf = Object.fromEntries(PILLARS.map((p) => [p.id, p]))
+const listFormat = new Intl.ListFormat('en-GB', { type: 'conjunction' })
+
+// Marks the service being read, so the list beside it can show where you are.
+const SERVICE_IDS = services.map((s) => s.id)
 
 export default function Services() {
+  const active = useActiveSection(SERVICE_IDS)
+
   return (
-    <div className="min-h-screen pt-20">
-      {/* Hero Section */}
-      <section className="section-padding bg-dark-50/50 dark:bg-dark-900/50">
-        <div className="container-custom">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-4xl mx-auto text-center"
-          >
-            <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 mb-6">
-              Our Services
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-dark-900 dark:text-white mb-6">
-              Comprehensive Tech{' '}
-              <span className="gradient-text">Solutions</span>
-            </h1>
-            <p className="text-lg md:text-xl text-dark-600 dark:text-dark-400">
-              From concept to deployment, we offer end-to-end technology services that drive business transformation.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+    <div className="relative overflow-x-clip">
+      <CoreFallback className="pointer-events-none absolute -right-[18vw] -top-[10vw] h-[min(72vw,52rem)] w-[min(72vw,52rem)] opacity-30 dark:opacity-40 lg:-right-[8vw]" />
+    <div className="container-custom relative pb-24 pt-32 md:pb-32 md:pt-40">
+      <h1 className="font-display text-[clamp(3rem,8vw,7.5rem)] font-semibold leading-[0.92] tracking-[-0.05em] text-dark-950 dark:text-white">
+        Services
+      </h1>
+      <p className="mt-6 max-w-2xl text-lead text-muted">
+        Eight services from one team in Kumasi: websites and apps, AI and data, cloud and backend systems, and security.
+      </p>
 
-      {/* Services Grid */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <div className="space-y-24">
-            {services.map((service, index) => (
-              <motion.div
-                key={service.id}
-                id={service.id}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6 }}
-                className={`flex flex-col lg:flex-row gap-12 items-center ${
-                  index % 2 === 1 ? 'lg:flex-row-reverse' : ''
-                }`}
+      <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-12">
+        {/* On wide screens this list stays beside the text and marks the service being read. */}
+        <nav aria-label="Services on this page" className="lg:sticky lg:top-28 lg:col-span-3 lg:self-start">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-1 lg:gap-y-7">
+            {PILLARS.map((p) => (
+              <div key={p.id}>
+                <p className={`flex items-center gap-2 text-sm font-semibold ${p.ink}`}>
+                  <span className={`h-2 w-2 rounded-full ${p.dot}`} aria-hidden="true" />
+                  {p.name}
+                </p>
+                <ul className="mt-1">
+                  {services
+                    .filter((s) => s.pillar === p.id)
+                    .map((s) => {
+                      const current = active === s.id
+                      return (
+                        <li key={s.id}>
+                          <Link
+                            to={`#${s.id}`}
+                            aria-current={current ? 'location' : undefined}
+                            // The marker shows only on wide screens, where the list stays beside the text.
+                            className={`flex min-h-[44px] items-center border-l-2 border-transparent pl-3 text-muted transition-colors hover:text-dark-950 dark:hover:text-white lg:min-h-[40px] ${
+                              current ? `lg:border-current lg:font-semibold ${p.inkWide}` : ''
+                            }`}
+                          >
+                            {s.title}
+                          </Link>
+                        </li>
+                      )
+                    })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </nav>
+
+        <div className="lg:col-span-9">
+          {services.map((s, i) => {
+            const p = pillarOf[s.pillar]
+            return (
+              <section
+                key={s.id}
+                id={s.id}
+                aria-labelledby={`${s.id}-title`}
+                className={`py-14 md:py-20 ${i === 0 ? 'pt-0 md:pt-0' : 'hairline border-t'}`}
               >
-                {/* Icon & Visual */}
-                <div className="flex-1">
-                  <div className="relative">
-                    <div className="w-24 h-24 rounded-2xl gradient-bg flex items-center justify-center mb-8">
-                      <service.icon className="w-12 h-12 text-white" />
-                    </div>
-                    <div className="absolute -bottom-4 -right-4 w-full h-full bg-gradient-to-br from-primary-500/20 to-accent-500/20 rounded-2xl -z-10" />
-                  </div>
-                  
-                  {/* Case Study Card */}
-                  <Card className="mt-8">
-                    <div className="flex items-center mb-3">
-                      <Zap className="w-5 h-5 text-primary-500 mr-2" />
-                      <span className="text-sm font-semibold text-primary-600 dark:text-primary-400">Case Study</span>
-                    </div>
-                    <p className="font-semibold text-dark-900 dark:text-white mb-1">{service.caseStudy.client}</p>
-                    <p className="text-dark-600 dark:text-dark-400">{service.caseStudy.result}</p>
-                  </Card>
-                </div>
+                <h2
+                  id={`${s.id}-title`}
+                  className={`font-display text-[clamp(2.25rem,5vw,4rem)] font-semibold leading-[1] tracking-[-0.035em] ${p.ink}`}
+                >
+                  {s.title}
+                </h2>
+                <p className="mt-5 max-w-2xl text-lead text-dark-800 dark:text-dark-100">{s.desc}</p>
 
-                {/* Content */}
-                <div className="flex-1">
-                  <h2 className="text-3xl md:text-4xl font-bold text-dark-900 dark:text-white mb-4">
-                    {service.title}
-                  </h2>
-                  <p className="text-lg text-dark-600 dark:text-dark-400 mb-6">
-                    {service.fullDesc}
-                  </p>
-
-                  {/* Features */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
-                    {service.features.slice(0, 4).map((feature) => (
-                      <div key={feature} className="flex items-center">
-                        <CheckCircle className="w-5 h-5 text-primary-500 mr-2 flex-shrink-0" />
-                        <span className="text-dark-600 dark:text-dark-400 text-sm">{feature}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Technologies */}
-                  <div className="mb-6">
-                    <p className="text-sm font-semibold text-dark-700 dark:text-dark-300 mb-3">
-                      Technologies:
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {service.technologies.map((tech) => (
-                        <span 
-                          key={tech}
-                          className="px-3 py-1 text-xs font-medium bg-dark-100 dark:bg-dark-800 text-dark-600 dark:text-dark-400 rounded-full"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Benefits */}
-                  <div className="mb-8">
-                    <p className="text-sm font-semibold text-dark-700 dark:text-dark-300 mb-3">
-                      Key Benefits:
-                    </p>
-                    <ul className="space-y-2">
-                      {service.benefits.map((benefit) => (
-                        <li key={benefit} className="flex items-center text-dark-600 dark:text-dark-400">
-                          <ArrowRight className="w-4 h-4 text-primary-500 mr-2 flex-shrink-0" />
-                          {benefit}
+                <div className="mt-10 grid gap-10 md:grid-cols-[1.4fr_1fr]">
+                  <div>
+                    <h3 className="text-sm font-semibold text-dark-950 dark:text-white">What&apos;s included</h3>
+                    <ul className="mt-4 grid gap-3">
+                      {s.features.map((f) => (
+                        <li key={f} className="flex gap-3 text-muted">
+                          <span className={`mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full ${p.dot}`} aria-hidden="true" />
+                          {f}
                         </li>
                       ))}
                     </ul>
                   </div>
-
-                  <a 
-                    href="/contact" 
-                    className="btn-primary inline-flex items-center"
-                  >
-                    Get Started
-                    <ArrowRight className="ml-2 w-5 h-5" />
-                  </a>
+                  <div>
+                    <h3 className="text-sm font-semibold text-dark-950 dark:text-white">Tools we use</h3>
+                    <p className="mt-4 text-muted">{listFormat.format(s.tools)}.</p>
+                    <Link
+                      to={`/contact?service=${encodeURIComponent(s.form)}`}
+                      className="link mt-6 inline-flex min-h-[44px] items-center gap-1.5"
+                    >
+                      Ask about {s.ask}
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+              </section>
+            )
+          })}
         </div>
+      </div>
+
+      {/* The same steps as Home, numbered because they run in order. */}
+      <section aria-labelledby="process-title" className="hairline mt-10 border-t pt-20 md:pt-28">
+        <h2 id="process-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-5xl">
+          How a project runs
+        </h2>
+        <p className="mt-4 max-w-xl text-lead text-muted">Every service follows the same six steps.</p>
+        <ol className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {steps.map((step, i) => (
+            <li key={step.title} className="hairline border-t pt-5">
+              <span className="font-display text-sm font-semibold tabular-nums text-subtle">{String(i + 1).padStart(2, '0')}</span>
+              <h3 className="mt-2 font-display text-xl font-semibold text-dark-950 dark:text-white">{step.title}</h3>
+              <p className="mt-2 text-muted">{step.desc}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* Process Section */}
-      <section className="section-padding bg-dark-50/50 dark:bg-dark-900/50">
-        <div className="container-custom">
-          <SectionHeading 
-            badge="Our Process"
-            title="How We Work"
-            subtitle="A proven methodology that delivers results"
-          />
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-            {processSteps.map((process, index) => (
-              <motion.div
-                key={process.step}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl gradient-bg flex items-center justify-center">
-                  <span className="text-2xl font-bold text-white">{process.step}</span>
-                </div>
-                <h3 className="font-semibold text-dark-900 dark:text-white mb-2">{process.title}</h3>
-                <p className="text-sm text-dark-600 dark:text-dark-400">{process.desc}</p>
-              </motion.div>
-            ))}
-          </div>
+      <section aria-labelledby="unsure-title" className="mt-24 md:mt-32">
+        <div className="card px-6 py-12 sm:px-10 md:px-14 md:py-16">
+          <h2 id="unsure-title" className="max-w-2xl font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-5xl md:leading-[1.05]">
+            Not sure which service you need?
+          </h2>
+          <p className="mt-5 max-w-xl text-lead text-muted">
+            Describe the problem and we&apos;ll suggest how to solve it. The first consultation is free.
+          </p>
+          <Button to="/contact" size="lg" className="mt-8">
+            Start a project
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Button>
         </div>
       </section>
-
-      {/* CTA Section */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <div className="max-w-4xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              <h2 className="text-3xl md:text-4xl font-bold text-dark-900 dark:text-white mb-6">
-                Ready to Start Your Project?
-              </h2>
-              <p className="text-lg text-dark-600 dark:text-dark-400 mb-8">
-                Let's discuss how we can help transform your business with our technology solutions.
-              </p>
-              <a href="/contact" className="btn-primary inline-flex items-center">
-                Schedule a Consultation
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </a>
-            </motion.div>
-          </div>
-        </div>
-      </section>
+    </div>
     </div>
   )
 }

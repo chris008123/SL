@@ -1,131 +1,116 @@
-import { useState } from 'react'
-import { Mail, Send, CheckCircle2, AlertCircle, Loader2, LogOut } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { ArrowRight, Loader2 } from 'lucide-react'
+import Button from '../components/ui/Button'
 import { unsubscribeNewsletter } from '../services/newsletter'
+import { contact } from '../data/contact'
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function Unsubscribe() {
   const [email, setEmail] = useState('')
+  const [fieldError, setFieldError] = useState('')
+  const [sendError, setSendError] = useState(null)
+  const [done, setDone] = useState('')
   const [loading, setLoading] = useState(false)
-  const [status, setStatus] = useState({ type: null, message: '' })
+  const inputRef = useRef(null)
+  const doneRef = useRef(null)
 
-  const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-
-  const handleSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault()
-
-    if (!email || !isValidEmail) {
-      setStatus({ type: 'error', message: 'Please enter a valid email address.' })
+    const value = email.trim()
+    if (!EMAIL.test(value)) {
+      setFieldError('Enter the email address you subscribed with, like name@example.com.')
+      inputRef.current?.focus()
       return
     }
-
+    setFieldError('')
+    setSendError(null)
     setLoading(true)
-    setStatus({ type: null, message: '' })
-
     try {
-      const result = await unsubscribeNewsletter(email)
-      setStatus({ type: 'success', message: result.message })
-      setEmail('')
-    } catch (error) {
-      setStatus({
-        type: 'error',
-        message: error.message || 'An unexpected error occurred. Please try again.',
-      })
+      await unsubscribeNewsletter(value)
+      setDone(value)
+      requestAnimationFrame(() => doneRef.current?.focus())
+    } catch (err) {
+      // err.status is set only when the server answered; anything else is a network problem.
+      setSendError(err.status ? err.message : "We couldn't reach our server. Check your connection and try again.")
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="min-h-screen pt-24 pb-16">
-      <div className="container-custom max-w-md">
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-4">
-            <LogOut className="w-8 h-8 text-red-600 dark:text-red-400" />
-          </div>
-          <h1 className="text-3xl font-bold text-dark-900 dark:text-white mb-2">
-            Unsubscribe
-          </h1>
-          <p className="text-dark-600 dark:text-dark-400">
-            We're sorry to see you go. Enter your email to unsubscribe from our newsletter.
-          </p>
-        </div>
+    <div className="container-custom pb-24 pt-32 md:pb-32 md:pt-40">
+      <div className="max-w-xl">
+        <h1 className="font-display text-[clamp(2.75rem,6vw,5rem)] font-semibold leading-[0.95] tracking-[-0.045em] text-dark-950 dark:text-white">
+          Unsubscribe
+        </h1>
 
-        <div className="bg-white dark:bg-dark-900 rounded-2xl p-6 shadow-lg border border-dark-100 dark:border-dark-800">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-2">
-                Email Address
-              </label>
-              <div className="relative">
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  disabled={loading}
-                  required
-                  className="w-full px-4 py-3 rounded-lg border border-dark-200 dark:border-dark-700 bg-white dark:bg-dark-800 text-dark-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent disabled:opacity-50"
-                />
-                <Mail className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-dark-400" />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading || !isValidEmail}
-              className="w-full py-3 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" />
-                  Processing...
-                </>
-              ) : (
-                <>
-                  <Send className="w-5 h-5" />
-                  Unsubscribe
-                </>
-              )}
-            </button>
-          </form>
-
-          {status.type && (
-            <div
-              className={`mt-4 p-4 rounded-lg text-sm flex items-start gap-3 ${
-                status.type === 'success'
-                  ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200'
-                  : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200'
-              }`}
-              role="alert"
-            >
-              {status.type === 'success' ? (
-                <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
-              ) : (
-                <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-              )}
-              <span>{status.message}</span>
-            </div>
-          )}
-
-          <div className="mt-6 text-center">
-            <Link
-              to="/"
-              className="text-sm text-primary-600 dark:text-primary-400 hover:underline"
-            >
-              ← Back to home
+        {done ? (
+          <div className="mt-8">
+            <h2 ref={doneRef} tabIndex={-1} className="font-display text-2xl font-semibold text-dark-950 outline-none dark:text-white">
+              You&apos;re unsubscribed
+            </h2>
+            <p className="mt-3 text-lead text-muted">
+              We won&apos;t send the newsletter to <span className="font-medium text-dark-950 dark:text-white">{done}</span> any more.
+            </p>
+            <Link to="/" className="link mt-6 inline-flex min-h-[44px] items-center gap-1.5">
+              Go to the home page
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-        </div>
+        ) : (
+          <>
+            <p className="mt-6 text-lead text-muted">
+              Enter the email address you subscribed with and we&apos;ll stop sending you the newsletter.
+            </p>
 
-        <p className="mt-6 text-center text-sm text-dark-500 dark:text-dark-400">
-          If you're having trouble unsubscribing,{' '}
-          <a href="mailto:techsl9181@gmail.com" className="text-primary-600 hover:underline">
-            contact us
-          </a>{' '}
-          and we'll help.
-        </p>
+            <form onSubmit={submit} noValidate className="mt-10">
+              <label htmlFor="unsubscribe-email" className="block text-sm font-medium text-dark-950 dark:text-white">
+                Email address
+              </label>
+              <input
+                ref={inputRef}
+                id="unsubscribe-email"
+                type="email"
+                name="email"
+                autoComplete="email"
+                spellCheck={false}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  if (fieldError) setFieldError('')
+                }}
+                aria-invalid={fieldError ? 'true' : undefined}
+                aria-describedby={fieldError ? 'unsubscribe-email-error' : undefined}
+                className="field mt-2"
+              />
+              {fieldError && (
+                <p id="unsubscribe-email-error" className="mt-2 text-sm text-red-700 dark:text-red-300">
+                  {fieldError}
+                </p>
+              )}
+
+              <Button type="submit" size="lg" disabled={loading} className="mt-6 w-full sm:w-auto">
+                {loading && <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+                {loading ? 'Unsubscribing' : 'Unsubscribe'}
+              </Button>
+            </form>
+
+            {sendError && (
+              <div role="alert" className="mt-6 rounded-2xl bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-200 dark:ring-red-500/30">
+                <p>{sendError}</p>
+                <p className="mt-1">
+                  Or email{' '}
+                  <a href={`mailto:${contact.email}?subject=${encodeURIComponent('Unsubscribe')}`} className="font-semibold underline">
+                    {contact.email}
+                  </a>{' '}
+                  and we&apos;ll remove you.
+                </p>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   )

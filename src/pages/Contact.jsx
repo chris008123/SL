@@ -1,398 +1,354 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { 
-  Mail, Phone, MapPin, Clock, Send, MessageSquare, 
-  ArrowRight, CheckCircle, Linkedin, Twitter, Github, Instagram
-} from 'lucide-react'
-import SectionHeading from '../components/ui/SectionHeading'
-import Card from '../components/ui/Card'
+import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import Button from '../components/ui/Button'
+import CoreFallback from '../three/CoreFallback'
+import { contact, formServices, formBudgets } from '../data/contact'
 
- const contactInfo = [
-   {
-     icon: Mail,
-     title: 'Email',
-     value: 'techsl9181@gmail.com',
-     href: 'mailto:techsl9181@gmail.com',
-   },
-  {
-    icon: Phone,
-    title: 'Phone',
-    value: '+233 53 455 5395, +233 54 764 5984',
-    href: 'tel:+233534555395',
-  },
-  {
-    icon: MapPin,
-    title: 'Office',
-    value: 'Unity Hall Street, Kumasi, Ghana',
-    href: 'https://maps.google.com',
-  },
-  {
-    icon: Clock,
-    title: 'Hours',
-    value: 'Mon - Fri: 9AM - 6PM PST',
-    href: null,
-  },
-]
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001'
 
-const socialLinks = [
-  { name: 'LinkedIn', icon: Linkedin, href: 'https://www.linkedin.com/in/tech-sl-954995405/' },
-  { name: 'Twitter', icon: Twitter, href: 'https://x.com/TechSl72541/' },
-  { name: 'GitHub', icon: Github, href: 'https://github.com/techsl9181-hue/' },
-  { name: 'Instagram', icon: Instagram, href: 'https://www.instagram.com/techsl9181/' },
-]
+const EMPTY = { name: '', email: '', company: '', service: '', budget: '', message: '' }
 
-const services = [
-  'Web Development',
-  'AI & Machine Learning',
-  'Cloud Solutions',
-  'Cybersecurity',
-  'Mobile Development',
-  'Data Analytics',
-  'Other',
-]
+// Shown on the budget buttons; the values sent stay as the backend has always received them.
+const budgetLabel = (b) => b.replace(/\s*-\s*/, ' to ').replace(/K/g, 'k')
+
+// The same rules the backend checks, so mistakes show next to the field before anything is sent.
+function validate(d) {
+  const errors = {}
+  if (d.name.trim().length < 2) errors.name = 'Enter your name.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) errors.email = 'Enter an email address, like name@company.com.'
+  if (!d.service) errors.service = 'Choose the service you need.'
+  const length = d.message.trim().length
+  if (length < 10) errors.message = 'Describe the project in at least 10 characters.'
+  else if (length > 2000) errors.message = 'Keep the description under 2,000 characters.'
+  return errors
+}
+
+const FIELD_ORDER = ['name', 'email', 'service', 'message']
+
+function Field({ id, label, optional = false, hint, error, children }) {
+  return (
+    <div>
+      <label htmlFor={id} className="flex items-baseline justify-between gap-3 text-sm font-medium text-dark-800 dark:text-dark-100">
+        <span>{label}</span>
+        {optional && <span className="text-xs font-normal text-subtle">Optional</span>}
+      </label>
+      <div className="mt-2">{children}</div>
+      {error ? (
+        <p id={`${id}-error`} className="mt-2 text-sm font-medium text-red-700 dark:text-red-400">
+          {error}
+        </p>
+      ) : (
+        hint && (
+          <p id={`${id}-hint`} className="mt-2 text-sm text-subtle">
+            {hint}
+          </p>
+        )
+      )}
+    </div>
+  )
+}
+
+// aria props for a field: points at its error or hint, and marks it invalid.
+const describe = (id, errors, hasHint = false) => ({
+  'aria-invalid': errors[id] ? 'true' : undefined,
+  'aria-describedby': errors[id] ? `${id}-error` : hasHint ? `${id}-hint` : undefined,
+})
 
 export default function Contact() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    company: '',
-    service: '',
-    budget: '',
-    message: '',
+  // "Ask about" links on the Services page pass the service, e.g. /contact?service=Cybersecurity.
+  const [params] = useSearchParams()
+  const [data, setData] = useState(() => {
+    const asked = params.get('service')
+    return formServices.includes(asked) ? { ...EMPTY, service: asked } : EMPTY
   })
-  const [submitted, setSubmitted] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState(null)
+  const [errors, setErrors] = useState({})
+  const [status, setStatus] = useState('idle') // idle | sending | sent | failed
+  const [failure, setFailure] = useState('')
+  const [sentTo, setSentTo] = useState(null)
+  const formRef = useRef(null)
+  const sentRef = useRef(null)
 
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    setIsLoading(true)
-    setError(null)
+  useEffect(() => {
+    if (status === 'sent') sentRef.current?.focus()
+  }, [status])
 
-    try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3001'}/api/contact`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        throw new Error(
-          data.errors ? data.errors.join(', ') : data.message || 'Failed to send'
-        )
-      }
-
-      setSubmitted(true)
-    } catch (err) {
-      setError(err.message || 'Something went wrong. Please try again.')
-    } finally {
-      setIsLoading(false)
+  const update = (e) => {
+    const next = { ...data, [e.target.name]: e.target.value }
+    setData(next)
+    // Once a field has shown an error, clear it as soon as the entry is fixed.
+    if (errors[e.target.name]) {
+      const again = validate(next)
+      setErrors((prev) => ({ ...prev, [e.target.name]: again[e.target.name] }))
     }
   }
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    })
+  const submit = async (e) => {
+    e.preventDefault()
+    const found = validate(data)
+    setErrors(found)
+    const first = FIELD_ORDER.find((k) => found[k])
+    if (first) {
+      formRef.current?.elements[first]?.focus()
+      return
+    }
+
+    setStatus('sending')
+    setFailure('')
+    try {
+      const response = await fetch(`${API_URL}/api/contact`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      })
+      const body = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        const error = new Error(body.errors ? body.errors.join(' ') : body.message || '')
+        error.fromServer = true
+        throw error
+      }
+      setSentTo({ name: data.name.trim().split(/\s+/)[0], email: data.email.trim() })
+      setData(EMPTY)
+      setStatus('sent')
+    } catch (err) {
+      // Only the server's own wording is shown; a dropped connection gets the plain sentence below.
+      setFailure(err.fromServer ? err.message : '')
+      setStatus('failed')
+    }
   }
 
+  const sending = status === 'sending'
+
   return (
-    <div className="min-h-screen pt-20">
-      {/* Hero Section */}
-      <section className="section-padding bg-dark-50/50 dark:bg-dark-900/50">
-        <div className="container-custom">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-4xl mx-auto text-center"
-          >
-            <span className="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 mb-6">
-              Contact Us
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-dark-900 dark:text-white mb-6">
-              Let's Build Something{' '}
-              <span className="gradient-text">Amazing</span>
-            </h1>
-            <p className="text-lg md:text-xl text-dark-600 dark:text-dark-400">
-              Have a project in mind? Get in touch and let's discuss how we can help transform your business.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+    <div className="relative overflow-hidden">
+      <CoreFallback className="pointer-events-none absolute -right-[18vw] -top-[10vw] h-[min(72vw,52rem)] w-[min(72vw,52rem)] opacity-30 dark:opacity-40 lg:-right-[8vw]" />
 
-      {/* Contact Grid */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Contact Form */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="lg:col-span-2"
-            >
-              <Card>
-                {submitted ? (
-                  <div className="text-center py-12">
-                    <div className="w-20 h-20 mx-auto rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mb-6">
-                      <CheckCircle className="w-10 h-10 text-green-600 dark:text-green-400" />
-                    </div>
-                    <h2 className="text-2xl font-bold text-dark-900 dark:text-white mb-4">
-                      Thank You!
-                    </h2>
-                    <p className="text-dark-600 dark:text-dark-400 mb-6">
-                      We've received your message and will get back to you within 24 hours.
-                    </p>
-                    <button 
-                      onClick={() => setSubmitted(false)}
-                      className="btn-primary"
-                    >
-                      Send Another Message
-                    </button>
-                  </div>
-                ) : (
-                  <>
-                    <h2 className="text-2xl font-bold text-dark-900 dark:text-white mb-6">
-                      Send Us a Message
-                    </h2>
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                          <label htmlFor="name" className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-2">
-                            Your Name *
-                          </label>
-                          <input
-                            type="text"
-                            id="name"
-                            name="name"
-                            value={formData.name}
-                            onChange={handleChange}
-                            required
-                            className="w-full px-4 py-3 rounded-lg bg-dark-50 dark:bg-dark-800 border border-dark-200 dark:border-dark-700 text-dark-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors"
-                            placeholder="John Doe"
-                          />
-                        </div>
-                        <div>
-                          <label htmlFor="email" className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-2">
-                            Email Address *
-                          </label>
-                          <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            value={formData.email}
-                            onChange={handleChange}
-                            required
-                            className="w-full px-4 py-3 rounded-lg bg-dark-50 dark:bg-dark-800 border border-dark-200 dark:border-dark-700 text-dark-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors"
-                            placeholder="john@company.com"
-                          />
-                        </div>
-                      </div>
+      <div className="container-custom relative pb-24 pt-32 md:pb-32 md:pt-40">
+        <h1 className="font-display text-[clamp(3rem,8vw,7.5rem)] font-semibold leading-[0.92] tracking-[-0.05em] text-dark-950 dark:text-white">
+          Start a project
+        </h1>
+        <p className="mt-6 max-w-xl text-lead text-muted">
+          Tell us what you need. The first consultation is free, and we reply within 24 hours.
+        </p>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                          <label htmlFor="company" className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-2">
-                            Company
-                          </label>
-                          <input
-                            type="text"
-                            id="company"
-                            name="company"
-                            value={formData.company}
-                            onChange={handleChange}
-                            className="w-full px-4 py-3 rounded-lg bg-dark-50 dark:bg-dark-800 border border-dark-200 dark:border-dark-700 text-dark-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors"
-                            placeholder="Company Name"
-                          />
-                        </div>
-                        <div>
-                          <label htmlFor="service" className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-2">
-                            Service Interested In *
-                          </label>
-                          <select
-                            id="service"
-                            name="service"
-                            value={formData.service}
-                            onChange={handleChange}
-                            required
-                            className="w-full px-4 py-3 rounded-lg bg-dark-50 dark:bg-dark-800 border border-dark-200 dark:border-dark-700 text-dark-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors"
-                          >
-                            <option value="">Select a service</option>
-                            {services.map((service) => (
-                              <option key={service} value={service}>{service}</option>
-                            ))}
-                          </select>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-2">
-                          Project Budget
-                        </label>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                          {['₵2K - ₵5K', '₵5K - ₵10K', '₵10K - ₵50K', '₵50k - ₵100K'].map((budget) => (
-                            <label key={budget} className="cursor-pointer">
-                              <input
-                                type="radio"
-                                name="budget"
-                                value={budget}
-                                onChange={handleChange}
-                                className="sr-only peer"
-                              />
-                              <span className="block px-4 py-3 text-center text-sm rounded-lg border border-dark-200 dark:border-dark-700 text-dark-600 dark:text-dark-400 peer-checked:border-primary-500 peer-checked:bg-primary-50 dark:peer-checked:bg-primary-900/30 peer-checked:text-primary-600 dark:peer-checked:text-primary-400 transition-colors">
-                                {budget}
-                              </span>
-                            </label>
-                          ))}
-                        </div>
-                      </div>
-
-                       <div>
-                         <label htmlFor="message" className="block text-sm font-medium text-dark-700 dark:text-dark-300 mb-2">
-                           Project Details *
-                         </label>
-                         <textarea
-                           id="message"
-                           name="message"
-                           value={formData.message}
-                           onChange={handleChange}
-                           required
-                           rows={5}
-                           className="w-full px-4 py-3 rounded-lg bg-dark-50 dark:bg-dark-800 border border-dark-200 dark:border-dark-700 text-dark-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors resize-none"
-                           placeholder="Tell us about your project, goals, and timeline..."
-                         />
-                       </div>
-
-                       {error && (
-                         <p className="text-red-500 text-sm">{error}</p>
-                       )}
-
-                       <button type="submit" disabled={isLoading} className="btn-primary w-full md:w-auto">
-                         {isLoading ? 'Sending...' : 'Send Message'}
-                         <Send className="ml-2 w-5 h-5" />
-                       </button>
-                    </form>
-                  </>
-                )}
-              </Card>
-            </motion.div>
-
-            {/* Contact Info */}
-            <div className="space-y-6">
-              <Card>
-                <h3 className="text-xl font-bold text-dark-900 dark:text-white mb-6">
-                  Contact Information
-                </h3>
-                <div className="space-y-6">
-                  {contactInfo.map((item) => (
-                    <a
-                      key={item.title}
-                      href={item.href}
-                      target={item.href?.startsWith('http') ? '_blank' : undefined}
-                      rel={item.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      className="flex items-start space-x-4 group"
-                    >
-                      <div className="w-12 h-12 rounded-xl gradient-bg flex items-center justify-center flex-shrink-0 group-hover:shadow-lg transition-shadow">
-                        <item.icon className="w-6 h-6 text-white" />
-                      </div>
-                      <div>
-                        <p className="font-semibold text-dark-900 dark:text-white">{item.title}</p>
-                        <p className="text-dark-600 dark:text-dark-400">{item.value}</p>
-                      </div>
-                    </a>
-                  ))}
+        <div className="mt-14 grid gap-16 lg:mt-20 lg:grid-cols-12 lg:gap-12">
+          {/* The form comes first for screen readers and on phones; on wide screens it sits on the right. */}
+          <section aria-labelledby="form-title" className="lg:col-span-7 lg:col-start-6 lg:row-start-1">
+            <div className="card p-6 sm:p-8 md:p-10">
+              {status === 'sent' ? (
+                <div className="py-6">
+                  <h2
+                    id="form-title"
+                    ref={sentRef}
+                    tabIndex={-1}
+                    className="font-display text-display-sm font-semibold text-dark-950 outline-none dark:text-white"
+                  >
+                    Message sent
+                  </h2>
+                  <p className="mt-4 max-w-md text-lead text-muted">
+                    Thanks, {sentTo?.name}. We&apos;ll reply to {sentTo?.email} within 24 hours.
+                  </p>
+                  <Button variant="secondary" className="mt-8" onClick={() => setStatus('idle')}>
+                    Send another message
+                  </Button>
                 </div>
-              </Card>
+              ) : (
+                <>
+                  <h2 id="form-title" className="font-display text-2xl font-semibold text-dark-950 dark:text-white">
+                    Send a message
+                  </h2>
+                  <form ref={formRef} onSubmit={submit} noValidate className="mt-8 grid gap-6">
+                    <div className="grid gap-6 md:grid-cols-2">
+                      <Field id="name" label="Your name" error={errors.name}>
+                        <input
+                          id="name"
+                          name="name"
+                          type="text"
+                          autoComplete="name"
+                          value={data.name}
+                          onChange={update}
+                          className="field"
+                          {...describe('name', errors)}
+                        />
+                      </Field>
+                      <Field id="email" label="Email" error={errors.email}>
+                        <input
+                          id="email"
+                          name="email"
+                          type="email"
+                          inputMode="email"
+                          autoComplete="email"
+                          value={data.email}
+                          onChange={update}
+                          className="field"
+                          {...describe('email', errors)}
+                        />
+                      </Field>
+                    </div>
 
-              <Card>
-                <h3 className="text-xl font-bold text-dark-900 dark:text-white mb-6">
-                  Follow Us
-                </h3>
-                <div className="flex space-x-4">
-                  {socialLinks.map((social) => (
-                    <motion.a
-                      key={social.name}
-                      href={social.href}
+                    <div className="grid gap-6 md:grid-cols-2">
+                      <Field id="company" label="Company" optional>
+                        <input
+                          id="company"
+                          name="company"
+                          type="text"
+                          autoComplete="organization"
+                          value={data.company}
+                          onChange={update}
+                          className="field"
+                        />
+                      </Field>
+                      <Field id="service" label="Service" error={errors.service}>
+                        <select
+                          id="service"
+                          name="service"
+                          value={data.service}
+                          onChange={update}
+                          className="field appearance-auto"
+                          {...describe('service', errors)}
+                        >
+                          <option value="">Choose a service</option>
+                          {formServices.map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                    </div>
+
+                    <fieldset>
+                      <legend className="flex w-full items-baseline justify-between gap-3 text-sm font-medium text-dark-800 dark:text-dark-100">
+                        <span>Budget</span>
+                        <span className="text-xs font-normal text-subtle">Optional</span>
+                      </legend>
+                      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                        {[...formBudgets, ''].map((b) => (
+                          <label key={b || 'unsure'} className="cursor-pointer">
+                            <input
+                              type="radio"
+                              name="budget"
+                              value={b}
+                              checked={data.budget === b}
+                              onChange={update}
+                              className="peer sr-only"
+                            />
+                            <span className="flex min-h-[48px] items-center justify-center rounded-xl px-3 text-center text-sm text-dark-700 ring-1 ring-dark-900/15 transition-colors peer-checked:bg-primary-600 peer-checked:font-semibold peer-checked:text-white peer-checked:ring-primary-600 peer-focus-visible:ring-2 peer-focus-visible:ring-primary-600 dark:text-dark-200 dark:ring-white/15 dark:peer-checked:bg-primary-400 dark:peer-checked:text-dark-950 dark:peer-checked:ring-primary-400 dark:peer-focus-visible:ring-primary-300">
+                              {b ? budgetLabel(b) : 'Not sure yet'}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+
+                    <Field
+                      id="message"
+                      label="About the project"
+                      hint="What it should do, who will use it, and when you need it."
+                      error={errors.message}
+                    >
+                      <textarea
+                        id="message"
+                        name="message"
+                        rows={6}
+                        value={data.message}
+                        onChange={update}
+                        className="field resize-y"
+                        {...describe('message', errors, true)}
+                      />
+                    </Field>
+
+                    {status === 'failed' && (
+                      <div role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800 ring-1 ring-red-200 dark:bg-red-950/40 dark:text-red-200 dark:ring-red-900">
+                        <p className="font-semibold">Your message didn&apos;t send.</p>
+                        <p className="mt-1">
+                          {failure ? `${failure} ` : 'Check your connection and try again. '}
+                          You can also email us at{' '}
+                          <a href={`mailto:${contact.email}`} className="font-semibold underline underline-offset-2">
+                            {contact.email}
+                          </a>
+                          .
+                        </p>
+                      </div>
+                    )}
+
+                    <div>
+                      <Button type="submit" size="lg" disabled={sending} aria-disabled={sending}>
+                        {sending ? 'Sending…' : 'Send message'}
+                        {!sending && <ArrowRight className="h-5 w-5" aria-hidden="true" />}
+                      </Button>
+                    </div>
+                  </form>
+                </>
+              )}
+            </div>
+          </section>
+
+          {/* Direct ways in, set large: most people want the email or a number. */}
+          <aside aria-labelledby="direct-title" className="lg:col-span-5 lg:col-start-1 lg:row-start-1">
+            <h2 id="direct-title" className="font-display text-2xl font-semibold text-dark-950 dark:text-white">
+              Or reach us directly
+            </h2>
+            <dl className="mt-8 grid gap-8">
+              <div>
+                <dt className="text-sm text-subtle">Email</dt>
+                <dd className="mt-1">
+                  <a
+                    href={`mailto:${contact.email}`}
+                    className="inline-flex min-h-[44px] items-center break-all font-display text-2xl font-semibold tracking-[-0.02em] text-dark-950 underline decoration-dark-900/20 decoration-2 underline-offset-[0.2em] transition-colors hover:decoration-current dark:text-white dark:decoration-white/25 md:text-3xl"
+                  >
+                    {contact.email}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm text-subtle">Phone</dt>
+                {contact.phones.map((p) => (
+                  <dd key={p.href}>
+                    <a
+                      href={p.href}
+                      className="inline-flex min-h-[44px] items-center font-display text-2xl font-semibold tracking-[-0.02em] text-dark-950 underline decoration-dark-900/20 decoration-2 underline-offset-[0.2em] transition-colors hover:decoration-current dark:text-white dark:decoration-white/25 md:text-3xl"
+                    >
+                      {p.label}
+                    </a>
+                  </dd>
+                ))}
+              </div>
+              <div>
+                <dt className="text-sm text-subtle">Office</dt>
+                <dd className="mt-1 text-lead text-dark-900 dark:text-dark-50">
+                  {contact.office}, {contact.country}
+                </dd>
+                <dd className="text-muted">{contact.hours}</dd>
+                <dd>
+                  <a href={contact.mapUrl} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-[44px] items-center gap-1.5">
+                    Open in Google Maps
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm text-subtle">Elsewhere</dt>
+                <dd className="mt-1 flex flex-wrap gap-x-6">
+                  {contact.social.map((s) => (
+                    <a
+                      key={s.name}
+                      href={s.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="w-12 h-12 rounded-xl bg-dark-100 dark:bg-dark-800 flex items-center justify-center text-dark-600 dark:text-dark-400 hover:text-primary-600 dark:hover:text-primary-400 hover:bg-dark-200 dark:hover:bg-dark-700 transition-colors"
-                      aria-label={social.name}
+                      className="link inline-flex min-h-[44px] items-center"
                     >
-                      <social.icon className="w-5 h-5" />
-                    </motion.a>
+                      {s.name}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
                   ))}
-                </div>
-              </Card>
-
-              {/* FAQ Preview */}
-              <Card>
-                <h3 className="text-xl font-bold text-dark-900 dark:text-white mb-4">
-                  Quick FAQ
-                </h3>
-                <div className="space-y-3">
-                  {[
-                    'What is your typical project timeline?',
-                    'Do you offer ongoing support?',
-                    'What is your payment structure?',
-                  ].map((faq, index) => (
-                    <div key={index} className="flex items-center text-dark-600 dark:text-dark-400">
-                      <MessageSquare className="w-4 h-4 mr-3 text-primary-500" />
-                      <span className="text-sm">{faq}</span>
-                    </div>
-                  ))}
-                </div>
-                <a href="/faq" className="inline-flex items-center mt-4 text-primary-600 dark:text-primary-400 font-semibold text-sm hover:underline">
-                  View all FAQs
-                  <ArrowRight className="ml-1 w-4 h-4" />
-                </a>
-              </Card>
-            </div>
-          </div>
+                </dd>
+              </div>
+            </dl>
+          </aside>
         </div>
-      </section>
-
-      {/* Map Section */}
-      <section className="section-padding bg-dark-50/50 dark:bg-dark-900/50">
-        <div className="container-custom">
-          <SectionHeading 
-            badge="Locations"
-            title="Our Global Presence"
-            subtitle="Offices around the world ready to serve you"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { city: 'Accra', address: '', timezone: '(GMT)' },
-              { city: 'Kumasi', address: '', timezone: '(GMT)' },
-              
-            ].map((office, index) => (
-              <motion.div
-                key={office.city}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Card className="text-center">
-                  <div className="w-16 h-16 mx-auto rounded-xl gradient-bg flex items-center justify-center mb-4">
-                    <MapPin className="w-8 h-8 text-white" />
-                  </div>
-                  <h3 className="text-xl font-bold text-dark-900 dark:text-white mb-2">
-                    {office.city}
-                  </h3>
-                  <p className="text-dark-600 dark:text-dark-400 mb-2">{office.address}</p>
-                  <p className="text-sm text-dark-500 dark:text-dark-400">{office.timezone}</p>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+      </div>
     </div>
   )
 }

@@ -1,7 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
+    <!-- Dark by default; switch to light before the first paint only if the visitor chose it (key: ThemeContext.jsx). -->
+    <script>
+      try { if (localStorage.getItem('sl-theme') === 'light') document.documentElement.classList.remove('dark') } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>SL | Web Development, AI &amp; Cloud Solutions in Ghana</title>
@@ -67,11 +71,6 @@
       ]
     }
     </script>
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Lexend:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   </head>
   <body class="font-sans antialiased">
     <noscript>
