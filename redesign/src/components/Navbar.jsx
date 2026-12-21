@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import gsap from 'gsap'
 import { Sun, Moon } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { useLenis } from '../motion/SmoothScroll'
+import { prefersReducedMotion } from '../motion/useReducedMotion'
 import Button from './ui/Button'
 
 // The four service pillars carry their colour everywhere they appear.
@@ -24,10 +25,40 @@ const pages = [
   { name: 'Contact', path: '/contact' },
 ]
 
-const ease = [0.16, 1, 0.3, 1]
+// The site's ease-out, cubic-bezier(0.16, 1, 0.3, 1), is GSAP's expo.out.
+const EASE = 'expo.out'
+const MENU_OPEN = 'inset(0 0 0% 0)'
+const MENU_CLOSED = 'inset(0 0 100% 0)'
 
 function ThemeToggle() {
   const { darkMode, toggleTheme } = useTheme()
+  // The icon trails the theme by one short turn: the old icon spins out, then the new one spins in.
+  const [iconDark, setIconDark] = useState(darkMode)
+  const iconRef = useRef(null)
+
+  useEffect(() => {
+    const el = iconRef.current
+    const duration = prefersReducedMotion() ? 0 : 0.3
+    if (iconDark === darkMode) {
+      // Settled, or switched back mid-turn: show the icon fully (nothing moves if it already is).
+      const tween = gsap.to(el, { rotate: 0, opacity: 1, scale: 1, duration, ease: EASE, overwrite: true })
+      return () => tween.kill()
+    }
+    const tween = gsap.to(el, {
+      rotate: 90,
+      opacity: 0,
+      scale: 0.6,
+      duration,
+      ease: EASE,
+      overwrite: true,
+      onComplete: () => {
+        gsap.set(el, { rotate: -90 })
+        setIconDark(darkMode)
+      },
+    })
+    return () => tween.kill()
+  }, [darkMode, iconDark])
+
   return (
     <button
       type="button"
@@ -35,17 +66,7 @@ function ThemeToggle() {
       className="grid h-11 w-11 place-items-center rounded-full text-dark-700 transition-colors hover:bg-dark-900/5 dark:text-dark-200 dark:hover:bg-white/10"
       aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={darkMode ? 'sun' : 'moon'}
-          initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
-          animate={{ rotate: 0, opacity: 1, scale: 1 }}
-          exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
-          transition={{ duration: 0.3, ease }}
-        >
-          {darkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-        </motion.span>
-      </AnimatePresence>
+      <span ref={iconRef}>{iconDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</span>
     </button>
   )
 }
@@ -76,6 +97,47 @@ export default function Navbar() {
   const lenis = useLenis()
   const toggleRef = useRef(null)
   const firstLinkRef = useRef(null)
+  const menuRef = useRef(null)
+  // The menu stays in the page while it plays its closing animation.
+  const [menuMounted, setMenuMounted] = useState(false)
+  const showMenu = isOpen || menuMounted
+
+  useEffect(() => {
+    if (isOpen) setMenuMounted(true)
+  }, [isOpen])
+
+  // Menu motion: the panel wipes down, then the links rise in one after another; closing wipes it back up.
+  // Runs before paint, so a fresh menu never flashes fully drawn. Reduced motion: no animation.
+  useLayoutEffect(() => {
+    const panel = menuRef.current
+    if (!panel) return
+    const reduce = prefersReducedMotion()
+    const time = (s) => (reduce ? 0 : s)
+    const risers = panel.querySelectorAll('[data-menu-rise]')
+
+    if (!isOpen) {
+      gsap.to(panel, {
+        clipPath: MENU_CLOSED,
+        duration: time(0.65),
+        ease: EASE,
+        overwrite: true,
+        onComplete: () => setMenuMounted(false),
+      })
+      return
+    }
+    if (panel.dataset.revealed) {
+      // Opened again while it was still closing: carry on from where it is.
+      gsap.to(panel, { clipPath: MENU_OPEN, duration: time(0.65), ease: EASE, overwrite: true })
+      gsap.to(risers, { opacity: 1, y: 0, duration: time(0.6), ease: EASE, overwrite: true })
+      return
+    }
+    panel.dataset.revealed = 'true'
+    const tl = gsap.timeline({ defaults: { ease: EASE } })
+    tl.fromTo(panel, { clipPath: MENU_CLOSED }, { clipPath: MENU_OPEN, duration: time(0.65) }, 0)
+    risers.forEach((el) => {
+      tl.from(el, { opacity: 0, y: Number(el.dataset.menuRise), duration: time(0.6) }, time(Number(el.dataset.menuDelay)))
+    })
+  }, [isOpen])
 
   // A soft bar once you leave the top; hide while scrolling down, return on the way up.
   useEffect(() => {
@@ -204,107 +266,87 @@ export default function Navbar() {
       </header>
 
       {/* Full-screen menu, the same on every screen size */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            id="site-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menu"
-            initial={{ clipPath: 'inset(0 0 100% 0)' }}
-            animate={{ clipPath: 'inset(0 0 0% 0)' }}
-            exit={{ clipPath: 'inset(0 0 100% 0)' }}
-            transition={{ duration: 0.65, ease }}
-            className="fixed inset-0 z-40 overflow-y-auto bg-[rgb(var(--surface))]"
-          >
-            <div className="container-custom grid min-h-full gap-14 pb-12 pt-28 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-20 lg:pb-16">
-              <nav aria-label="Pages">
-                <ul>
-                  {pages.map((page, i) => (
-                    <motion.li
-                      key={page.path}
-                      initial={{ opacity: 0, y: 28 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.18 + i * 0.045, duration: 0.6, ease }}
+      {showMenu && (
+        <div
+          ref={menuRef}
+          id="site-menu"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className="fixed inset-0 z-40 overflow-y-auto bg-[rgb(var(--surface))]"
+        >
+          <div className="container-custom grid min-h-full gap-14 pb-12 pt-28 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-20 lg:pb-16">
+            <nav aria-label="Pages">
+              <ul>
+                {pages.map((page, i) => (
+                  <li key={page.path} data-menu-rise="28" data-menu-delay={0.18 + i * 0.045}>
+                    <Link
+                      ref={i === 0 ? firstLinkRef : undefined}
+                      to={page.path}
+                      aria-current={isActive(page.path) ? 'page' : undefined}
+                      className={`group inline-flex items-baseline gap-4 py-1 font-display text-[clamp(2.4rem,6.5vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.04em] transition-colors ${
+                        isActive(page.path)
+                          ? 'text-primary-700 dark:text-primary-400'
+                          : 'text-dark-950 hover:text-primary-700 dark:text-white dark:hover:text-primary-400'
+                      }`}
                     >
+                      {page.name}
+                      {/* The current page gets a dot, so it is not marked by colour alone */}
+                      {isActive(page.path) && (
+                        <span className="h-[0.16em] w-[0.16em] shrink-0 self-center rounded-full bg-current" aria-hidden="true" />
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {/* Phones have no room for this in the bar; keep it in reach, right under the pages */}
+              <div data-menu-rise="16" data-menu-delay={0.18 + pages.length * 0.045} className="mt-8 sm:hidden">
+                <Button to="/contact" size="lg" className="w-full">
+                  Start a project
+                </Button>
+              </div>
+            </nav>
+
+            <div data-menu-rise="16" data-menu-delay="0.45" className="grid gap-12 sm:grid-cols-2 lg:grid-cols-1">
+              <div>
+                <h2 className="font-sans text-sm font-semibold text-dark-950 dark:text-white">Services</h2>
+                <ul className="mt-4 grid gap-1">
+                  {pillars.map((item) => (
+                    <li key={item.name}>
                       <Link
-                        ref={i === 0 ? firstLinkRef : undefined}
-                        to={page.path}
-                        aria-current={isActive(page.path) ? 'page' : undefined}
-                        className={`group inline-flex items-baseline gap-4 py-1 font-display text-[clamp(2.4rem,6.5vw,5.5rem)] font-semibold leading-[1.02] tracking-[-0.04em] transition-colors ${
-                          isActive(page.path)
-                            ? 'text-primary-700 dark:text-primary-400'
-                            : 'text-dark-950 hover:text-primary-700 dark:text-white dark:hover:text-primary-400'
-                        }`}
+                        to={item.path}
+                        className="group flex min-h-[44px] items-start gap-3 py-1.5 text-dark-700 transition-colors hover:text-dark-950 dark:text-dark-200 dark:hover:text-white"
                       >
-                        {page.name}
-                        {/* The current page gets a dot, so it is not marked by colour alone */}
-                        {isActive(page.path) && (
-                          <span className="h-[0.16em] w-[0.16em] shrink-0 self-center rounded-full bg-current" aria-hidden="true" />
-                        )}
+                        <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${item.dot}`} aria-hidden="true" />
+                        <span>
+                          <span className="block font-medium">{item.name}</span>
+                          <span className="block text-sm text-subtle">{item.note}</span>
+                        </span>
                       </Link>
-                    </motion.li>
+                    </li>
                   ))}
                 </ul>
-                {/* Phones have no room for this in the bar; keep it in reach, right under the pages */}
-                <motion.div
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.18 + pages.length * 0.045, duration: 0.6, ease }}
-                  className="mt-8 sm:hidden"
-                >
-                  <Button to="/contact" size="lg" className="w-full">
-                    Start a project
-                  </Button>
-                </motion.div>
-              </nav>
-
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.45, duration: 0.6, ease }}
-                className="grid gap-12 sm:grid-cols-2 lg:grid-cols-1"
-              >
-                <div>
-                  <h2 className="font-sans text-sm font-semibold text-dark-950 dark:text-white">Services</h2>
-                  <ul className="mt-4 grid gap-1">
-                    {pillars.map((item) => (
-                      <li key={item.name}>
-                        <Link
-                          to={item.path}
-                          className="group flex min-h-[44px] items-start gap-3 py-1.5 text-dark-700 transition-colors hover:text-dark-950 dark:text-dark-200 dark:hover:text-white"
-                        >
-                          <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${item.dot}`} aria-hidden="true" />
-                          <span>
-                            <span className="block font-medium">{item.name}</span>
-                            <span className="block text-sm text-subtle">{item.note}</span>
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h2 className="font-sans text-sm font-semibold text-dark-950 dark:text-white">Talk to us</h2>
-                  <ul className="mt-4 grid gap-2 text-dark-700 dark:text-dark-200">
-                    <li>
-                      <a href="mailto:techsl9181@gmail.com" className="link inline-flex min-h-[44px] items-center">
-                        techsl9181@gmail.com
-                      </a>
-                    </li>
-                    <li>
-                      <a href="tel:+233534555395" className="inline-flex min-h-[44px] items-center hover:text-dark-950 dark:hover:text-white">
-                        +233 53 455 5395
-                      </a>
-                    </li>
-                    <li className="text-muted">Unity Hall Street, Kumasi, Ghana</li>
-                  </ul>
-                </div>
-              </motion.div>
+              </div>
+              <div>
+                <h2 className="font-sans text-sm font-semibold text-dark-950 dark:text-white">Talk to us</h2>
+                <ul className="mt-4 grid gap-2 text-dark-700 dark:text-dark-200">
+                  <li>
+                    <a href="mailto:techsl9181@gmail.com" className="link inline-flex min-h-[44px] items-center">
+                      techsl9181@gmail.com
+                    </a>
+                  </li>
+                  <li>
+                    <a href="tel:+233534555395" className="inline-flex min-h-[44px] items-center hover:text-dark-950 dark:hover:text-white">
+                      +233 53 455 5395
+                    </a>
+                  </li>
+                  <li className="text-muted">Unity Hall Street, Kumasi, Ghana</li>
+                </ul>
+              </div>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </div>
+      )}
     </>
   )
 }

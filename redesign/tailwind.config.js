@@ -92,9 +92,14 @@ export default {
           '0%': { backgroundPosition: '0% 50%' },
           '100%': { backgroundPosition: '200% 50%' },
         },
+        'page-in': {
+          from: { opacity: '0' },
+        },
       },
       animation: {
         sheen: 'sheen 8s linear infinite',
+        // "backwards", not "both": once it ends nothing stays applied, so the page is not left as its own layer.
+        'page-in': 'page-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards',
       },
     },
   },
