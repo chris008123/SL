@@ -17,7 +17,7 @@ const footerLinks = {
   Work: [
     { name: 'All projects', path: '/products' },
     { name: 'LodgeNest App', path: '/products#lodgenest' },
-    { name: "Richie's Bank", path: '/products#richies-bank' },
+    { name: 'Miuzicly', path: '/products#miuzicly' },
     { name: 'Tutorly', path: '/products#tutorly' },
   ],
 }
