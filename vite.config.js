@@ -49,7 +49,7 @@ function preloadHomeChunk() {
   }
 }
 
-// Redesign app: lives beside the current site and never touches its build.
+// The SL website (React + Vite). The newsletter and contact API lives in backend/ and builds separately.
 export default defineConfig({
   plugins: [react(), preloadHomeChunk()],
   server: {
