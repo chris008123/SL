@@ -14,6 +14,7 @@ const CATEGORY = {
   'Mobile App': { one: 'Mobile app', many: 'Mobile apps' },
   SaaS: { one: 'Web app', many: 'Web apps' },
   Dashboard: { one: 'Dashboard', many: 'Dashboards' },
+  Hardware: { one: 'Hardware', many: 'Hardware' },
 }
 const label = (category, form = 'one') => CATEGORY[category]?.[form] ?? category
 
