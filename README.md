@@ -45,7 +45,8 @@ The application consists of:
 |-------|------------|---------|
 | **Frontend** | React 18 + Vite | Fast, modern SPA with hot module replacement |
 | **Styling** | Tailwind CSS | Utility-first CSS framework with custom theme |
-| **Animations** | Framer Motion | Smooth page transitions & interactive effects |
+| **Animations** | GSAP + ScrollTrigger, Lenis | Scroll-driven chapters, reveals and smooth scrolling |
+| **3D** | three.js + React Three Fiber | The particle scene behind the Home page |
 | **Routing** | React Router v6 | Client-side navigation |
 | **Backend** | Node.js + Express | REST API for newsletter subscription |
 | **Email Service** | Brevo API | Contact management & newsletter delivery |
@@ -56,8 +57,9 @@ The application consists of:
 
 ### Frontend
 
-- **Dark Mode Toggle** — Automatic system preference detection with manual override
-- **Smooth Animations** — Page transitions, hover effects, scroll-triggered reveals
+- **3D Home Page** — One particle cloud that changes shape with each chapter as you scroll; shapes are built in a Web Worker, and phones get a lighter version or a still image
+- **Dark by Default** — Light theme only when the visitor picks it; the choice is remembered
+- **Smooth Animations** — Page fades, scroll-triggered reveals, smooth scrolling; all of it switches off when the device asks for reduced motion
 - **Responsive Layout** — Mobile-first design across all breakpoints
 - **Form Validation** — Client-side email validation with real-time feedback
 - **Newsletter Subscription** — Inline signup forms in Footer & Blog page
@@ -89,17 +91,19 @@ The application consists of:
 
 | Category | Technology | Version |
 |----------|------------|---------|
-| **Frontend Framework** | React | 18.2.0 |
-| **Build Tool** | Vite | 8.0.2 |
-| **Styling** | Tailwind CSS | 3.4.0 |
-| **Animations** | Framer Motion | 10.16.16 |
-| **Routing** | React Router DOM | 6.21.0 |
+| **Frontend Framework** | React | 18 |
+| **Build Tool** | Vite | 8 |
+| **Styling** | Tailwind CSS | 3.4 |
+| **Animations** | GSAP + ScrollTrigger | 3.15 |
+| **Smooth Scrolling** | Lenis | 1.3 |
+| **3D** | three.js + React Three Fiber | 0.187 / 8.18 |
+| **Fonts** | Inter, Lexend, JetBrains Mono (self-hosted, Fontsource) | 5.3 |
+| **Routing** | React Router DOM | 6 |
 | **Icons** | Lucide React | 0.294.0 |
 | **Backend Runtime** | Node.js | ≥18.0.0 |
 | **Backend Framework** | Express | 4.18.2 |
 | **Validation** | Joi | 17.11.0 |
 | **Email Service** | Brevo API (Sendinblue) | REST v3 |
-| **Dev Tools** | ESLint | 8.55.0 |
 
 ---
 
@@ -113,9 +117,8 @@ SL/
 ├── vite.config.js            # Vite configuration
 ├── tailwind.config.js        # Tailwind theme
 ├── postcss.config.js         # PostCSS config
-├── PRODUCTION_TEMPLATE.md    # Production injection guide
+├── vercel.json               # SPA rewrites and cache headers
 ├── production-values.json    # Production configuration (gitignored)
-├── BREVO_SUBSCRIPTION_GUIDE.md  # Newsletter integration guide
 │
 ├── backend/                  # Express newsletter API server
 │   ├── .env                  # Backend secrets (gitignored)
@@ -131,43 +134,34 @@ SL/
 │
 ├── public/                   # Static assets
 │   ├── favicon.svg
+│   ├── og-image.jpg
 │   ├── robots.txt
-│   └── (og-image.jpg to be added)
+│   ├── sitemap.xml
+│   └── images/               # Project screenshots, team photos
 │
 └── src/
-    ├── components/
-    │   ├── Layout.jsx
-    │   ├── Navbar.jsx
-    │   ├── Footer.jsx           # Contains newsletter signup
-    │   ├── BackToTop.jsx
-    │   ├── NewsletterSubscribe.jsx  # Reusable subscription form
-    │   └── ui/
-    │       ├── Button.jsx
-    │       ├── Card.jsx
-    │       └── SectionHeading.jsx
-    │
-    ├── pages/
-    │   ├── Home.jsx
-    │   ├── About.jsx
-    │   ├── Services.jsx
-    │   ├── Products.jsx
-    │   ├── Careers.jsx
-    │   ├── Blog.jsx             # Contains newsletter CTA
-    │   ├── Contact.jsx
-    │   ├── Privacy.jsx
-    │   ├── Terms.jsx
-    │   ├── Unsubscribe.jsx      # Newsletter unsubscribe page
-    │   └── NotFound.jsx
-    │
+    ├── components/            # Layout, Navbar, Footer, BackToTop, NewsletterSubscribe, RouteSEO…
+    │   └── ui/                # Button, Card, SectionHeading, AnimatedGradient
+    ├── pages/                 # One file per route (Home, About, Services, Products, Careers,
+    │                          # Blog, BlogPost, Contact, Privacy, Terms, Unsubscribe, NotFound)
+    ├── three/                 # The Home page's 3D scene (loaded only on Home)
+    │   ├── CoreCanvas.jsx     # WebGL canvas, bloom, quality fallback
+    │   ├── ParticleCore.jsx   # The particle cloud and its per-frame motion
+    │   ├── shapes.js          # Shape generators (seeded, same on every visit)
+    │   ├── shapes.worker.js   # Builds shapes off the main thread
+    │   ├── sceneState.js      # Scroll progress → pose keyframes
+    │   └── quality.js         # Picks full / lite / still image per device
+    ├── motion/                # GSAP setup, Lenis, Reveal, SplitHeading, reduced-motion helpers
+    ├── data/                  # Projects, blog posts, process steps, contact details
+    ├── hooks/                 # useSEO, useActiveSection
     ├── context/
-    │   └── ThemeContext.jsx     # Dark/light mode state
-    │
+    │   └── ThemeContext.jsx   # Dark/light theme (dark unless the visitor picks light)
     ├── services/
-    │   └── newsletter.js        # Frontend API client
-    │
-    ├── App.jsx                 # Router & layout composition
-    ├── main.jsx                # React entry point
-    └── index.css               # Global styles + Tailwind imports
+    │   └── newsletter.js      # Frontend API client
+    ├── seoConfig.js           # Per-route titles and descriptions
+    ├── App.jsx                # Router & layout composition
+    ├── main.jsx               # React entry point
+    └── index.css              # Global styles + Tailwind imports
 ```
 
 ---
@@ -215,11 +209,11 @@ SL/
    ✅ Brevo API client configured successfully
    ```
 
-   **Terminal 2 — Frontend (port 3000):**
+   **Terminal 2 — Frontend (port 3100):**
    ```bash
    npm run dev
    ```
-   Open browser to `http://localhost:3000`
+   Open browser to `http://localhost:3100`
 
 ---
 
@@ -362,10 +356,9 @@ npm run test:integration
 ### Frontend Development
 
 ```bash
-npm run dev        # Start Vite dev server on http://localhost:3000
+npm run dev        # Start Vite dev server on http://localhost:3100
 npm run build      # Create production build in dist/
 npm run preview    # Preview production build locally
-npm run lint       # Run ESLint (if configured)
 ```
 
 ---
@@ -534,7 +527,10 @@ Built with these amazing open-source technologies:
 - [React](https://reactjs.org/) — UI library
 - [Vite](https://vitejs.dev/) — Next-gen frontend tooling
 - [Tailwind CSS](https://tailwindcss.com/) — Utility-first CSS
-- [Framer Motion](https://www.framer.com/motion/) — Animation library
+- [GSAP](https://gsap.com/) — Animation and scroll effects
+- [Lenis](https://lenis.darkroom.engineering/) — Smooth scrolling
+- [three.js](https://threejs.org/) and [React Three Fiber](https://r3f.docs.pmnd.rs/) — 3D
+- [Fontsource](https://fontsource.org/) — Self-hosted fonts
 - [Lucide Icons](https://lucide.dev/) — Beautiful icon set
 - [React Router](https://reactrouter.com/) —client-side routing
 - [Express.js](https://expressjs.com/) — Backend framework
