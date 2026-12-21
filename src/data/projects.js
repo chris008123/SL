@@ -61,6 +61,17 @@ export const showcaseProjects = [
     caseStudyUrl: '#',
   },
   {
+    id: 'richies-bank',
+    name: "Richie's Bank",
+    category: 'Website',
+    description:
+      'A personal script bank: search, save, rate and download scripts by category or tag, with no sign-in. New scripts upload as PDFs, with optional audio, and AI can draft the description from the PDF.',
+    tech: ['React', 'TypeScript', 'Supabase', 'Socket.IO'],
+    image: '/images/projects/richies-bank.webp',
+    liveUrl: 'https://richies-bank.vercel.app',
+    caseStudyUrl: '#',
+  },
+  {
     id: 'uni-cam',
     name: 'Uni-cam',
     category: 'SaaS',

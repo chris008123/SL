@@ -74,8 +74,8 @@ const howWeWork = [
   { title: 'Security from the start', desc: 'Security checks are part of every build, from the first line of code.' },
 ]
 
-// Chosen by the company (2026-12-20: Restaurant in place of E-commerce); the Work page lists everything.
-const homeWork = ['miuzicly', 'tutorly', 'rabi', 'uni-cam', 'restaurant']
+// Chosen by the company (2026-12-20: Restaurant in place of E-commerce; 2026-12-21: Richie's Bank in place of Miuzicly); the Work page lists everything.
+const homeWork = ['richies-bank','tutorly', 'rabi', 'uni-cam', 'restaurant']
 const workItems = [featuredProject, ...homeWork.map((id) => showcaseProjects.find((p) => p.id === id)).filter(Boolean)]
 
 // On phones the 3D sits behind the text, so text blocks get a soft backing there.
@@ -102,7 +102,7 @@ const GRADIENT_DARK = { ...GRADIENT_BASE, color1: '#020617', color2: '#0b3654', 
 const GRADIENT_LIGHT = { ...GRADIENT_BASE, color1: '#f8fafc', color2: '#dcefff', color3: '#f8e3fc' }
 
 // Real, live projects named on the first screen, so the hero shows work and not only a mood.
-const liveWork = ['Miuzicly', 'Tutorly', 'Rabi Reigns']
+const liveWork = ["Richie's Bank",'Tutorly', 'Rabi Reigns']
   .map((name) => showcaseProjects.find((p) => p.name === name))
   .filter((p) => p && p.liveUrl && p.liveUrl !== '#')
 
