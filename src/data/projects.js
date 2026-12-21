@@ -72,6 +72,17 @@ export const showcaseProjects = [
     caseStudyUrl: '#',
   },
   {
+    id: 'resq',
+    name: 'ResQ',
+    category: 'SaaS',
+    description:
+      'Reporting for galamsey and water pollution in Ghana: citizens send geotagged reports with photos, and regulators track them on a live map alongside satellite detections, assigning teams and updating each case.',
+    tech: ['React', 'TypeScript', 'Supabase', 'Leaflet'],
+    image: '/images/projects/resq.webp',
+    liveUrl: 'https://resqgh.vercel.app',
+    caseStudyUrl: '#',
+  },
+  {
     id: 'uni-cam',
     name: 'Uni-cam',
     category: 'SaaS',
@@ -152,6 +163,26 @@ export const showcaseProjects = [
     tech: ['React', 'TypeScript', 'Zustand', 'D3'],
     image: '/images/projects/orb.webp',
     liveUrl: 'https://orbplus.vercel.app/welcome',
+    caseStudyUrl: '#',
+  },
+  {
+    id: 'robot-arm',
+    name: 'Robot Arm',
+    category: 'Hardware',
+    description:
+      'A joystick-controlled 4-axis robot arm that picks up and moves light objects. Two joysticks drive the base, shoulder, elbow and gripper through a PCA9685 servo driver.',
+    tech: ['Arduino', 'C++', 'PCA9685', 'servo motors'],
+    image: '/images/projects/robot-arm.webp',
+    caseStudyUrl: '#',
+  },
+  {
+    id: 'extension-board',
+    name: 'Extension Board',
+    category: 'Hardware',
+    description:
+      'An extension board on plywood: a circuit breaker, a live voltmeter and two twin switched sockets, one with USB charging. Documented with wiring diagrams and a 3D model.',
+    tech: ['Electrical wiring', '3D CAD'],
+    image: '/images/projects/extension-board.webp',
     caseStudyUrl: '#',
   },
 ]
