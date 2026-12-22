@@ -41,7 +41,7 @@ const teamRows = [
     ],
   },
   {
-    label: 'The wider team',
+    label: 'Also on the team',
     cols: 'sm:grid-cols-2 lg:grid-cols-4',
     people: [
       { name: 'Siisi Botwe', role: 'Senior graphic designer', initials: 'SB', bio: 'Graphic designer with a background in fintech and healthcare technology.' },
@@ -161,7 +161,7 @@ export default function About() {
           <h2 id="team-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-5xl">
             The team
           </h2>
-          <p className="mt-4 max-w-xl text-lead text-muted">The people who run SL, across design, engineering, operations and finance.</p>
+          <p className="mt-4 max-w-xl text-lead text-muted">Some of the people behind SL, across design, engineering, operations and finance.</p>
           <div className="mt-12">
             {teamRows.map((row, r) => (
               <div key={row.label} className={r === 0 ? '' : 'hairline mt-12 border-t pt-10'}>
@@ -193,6 +193,10 @@ export default function About() {
                 </ul>
               </div>
             ))}
+            <div className="hairline mt-12 border-t pt-10">
+              <h3 className="font-display text-xl font-semibold text-dark-950 dark:text-white">And more of us</h3>
+              <p className="mt-2 max-w-xl text-muted">SL is bigger than this list. Not everyone on the team is named here.</p>
+            </div>
           </div>
         </section>
 
