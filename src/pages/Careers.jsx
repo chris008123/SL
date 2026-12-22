@@ -30,7 +30,7 @@ export default function Careers() {
           Careers
         </h1>
         <p className="mt-6 max-w-2xl text-lead text-muted">
-          SL is a team of 10+ people in Accra and Kumasi. We design and build websites, mobile apps, AI tools and cloud
+          SL is a team of 14 people in Accra and Kumasi. We design and build websites, mobile apps, AI tools and cloud
           systems for businesses.
         </p>
 
