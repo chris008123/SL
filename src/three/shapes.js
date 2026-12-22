@@ -3,15 +3,15 @@
  *
  * Every shape has the same number of points, so point i of one shape flies to point i of the
  * next. Units: the orb has radius 1. Each point also carries a colour group:
- * 0 web, 1 AI, 2 cloud, 3 security, 4 light accent.
+ * 0 web, 1 AI, 2 cloud, 3 security, 4 light accent, 5 hardware.
  */
-export const SHAPES = ['orb', 'rings', 'field', 'web', 'ai', 'cloud', 'security', 'cube', 'helix', 'path', 'orb-end']
+export const SHAPES = ['orb', 'rings', 'field', 'web', 'ai', 'cloud', 'security', 'hardware', 'cube', 'helix', 'path', 'orb-end']
 export const SHAPE = Object.fromEntries(SHAPES.map((name, i) => [name, i]))
 
 // Shapes that turn slowly on their own. The rest face the viewer and only sway.
-export const SPIN = [1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 1]
+export const SPIN = [1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1]
 // How strongly the soft light behind each shape shows.
-export const HALO = [1, 0.5, 0.12, 0.3, 0.3, 0.3, 0.3, 0.35, 0.4, 0.15, 1]
+export const HALO = [1, 0.5, 0.12, 0.3, 0.3, 0.3, 0.3, 0.3, 0.35, 0.4, 0.15, 1]
 
 const TAU = Math.PI * 2
 
@@ -448,6 +448,87 @@ function security(count, seed) {
   ])
 }
 
+// Hardware: a robot arm lifting a small block of light, standing on circuit traces.
+function hardware(count, seed) {
+  const floor = -1.08
+  const base = [-0.55, 0]
+  const shoulder = [-0.55, -0.6]
+  const elbow = [-0.22, 0.62]
+  const wrist = [0.78, 0.5]
+
+  // A circle lying flat, like the turntable the arm stands on.
+  const flat = (rad, y) =>
+    polyline(Array.from({ length: 49 }, (_, s) => [base[0] + Math.cos((s / 48) * TAU) * rad, y, Math.sin((s / 48) * TAU) * rad]))
+  // One link of the arm: two side plates that taper toward the far joint.
+  const link = (a, b, wa, wb, depth) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const n = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len]
+    const side = (z, k) => line([a[0] + n[0] * wa * k, a[1] + n[1] * wa * k, z], [b[0] + n[0] * wb * k, b[1] + n[1] * wb * k, z])
+    const edges = []
+    for (const z of [-depth, depth]) for (const k of [-1, 1]) edges.push(side(z, k))
+    // Cross-bracing between the two edges of each plate.
+    const steps = 6
+    for (const z of [-depth, depth]) {
+      for (let s = 0; s < steps; s++) {
+        const at = (u, k) => {
+          const w = (wa + (wb - wa) * u) * k
+          return [a[0] + (b[0] - a[0]) * u + n[0] * w, a[1] + (b[1] - a[1]) * u + n[1] * w, z]
+        }
+        const k = s % 2 ? 1 : -1
+        edges.push(line(at(s / steps, k), at((s + 1) / steps, -k)))
+      }
+    }
+    return edges
+  }
+  const joint = ([x, y], rad, depth) => [arc(x, y, rad, 0, TAU, depth), arc(x, y, rad, 0, TAU, -depth)]
+  const hub = ([x, y], rad, depth) => [arc(x, y, rad * 0.42, 0, TAU, depth), arc(x, y, rad * 0.42, 0, TAU, -depth)]
+
+  const links = [...link(shoulder, elbow, 0.13, 0.1, 0.1), ...link(elbow, wrist, 0.1, 0.065, 0.08)]
+  const joints = [...joint(shoulder, 0.2, 0.13), ...joint(elbow, 0.165, 0.12), ...joint(wrist, 0.11, 0.1)]
+  const hubs = [...hub(shoulder, 0.2, 0.13), ...hub(elbow, 0.165, 0.12), ...hub(wrist, 0.11, 0.1)]
+  const stand = [flat(0.46, floor), flat(0.46, floor + 0.14), flat(0.3, floor + 0.2)]
+  for (const x of [-0.17, 0.17]) {
+    for (const z of [-0.11, 0.11]) stand.push(line([base[0] + x, floor + 0.2, z], [shoulder[0] + x * 0.8, shoulder[1], z]))
+  }
+
+  // The gripper hangs from the wrist and closes on the block.
+  const [gx, gy] = [wrist[0], wrist[1] - 0.24]
+  const gripper = [line([wrist[0], wrist[1] - 0.1, 0], [gx, gy, 0]), line([gx - 0.17, gy, 0], [gx + 0.17, gy, 0])]
+  for (const k of [-1, 1]) {
+    for (const z of [-0.05, 0.05]) {
+      gripper.push(polyline([[gx + 0.17 * k, gy, z], [gx + 0.2 * k, gy - 0.18, z], [gx + 0.125 * k, gy - 0.36, z]]))
+    }
+  }
+  const block = [gx, gy - 0.34, 0]
+
+  // Circuit traces run out from the base across the floor, each ending in a pad.
+  const routes = [
+    [[-0.09, 0.1], [0.25, 0.1], [0.45, 0.3], [1.25, 0.3]],
+    [[-0.09, -0.02], [0.5, -0.02], [0.6, 0.08], [1.45, 0.08]],
+    [[-0.09, -0.14], [0.3, -0.14], [0.45, -0.29], [1.1, -0.29]],
+    [[-0.25, 0.36], [-0.05, 0.56], [0.85, 0.56]],
+    [[-1.01, 0.06], [-1.45, 0.06]],
+    [[-0.88, 0.33], [-1.1, 0.55], [-1.35, 0.55]],
+  ]
+  const traces = routes.map((pts) => polyline(pts.map(([x, z]) => [x, floor, z])))
+  const pads = routes.map((pts) => {
+    const [x, z] = pts[pts.length - 1]
+    return polyline(Array.from({ length: 25 }, (_, s) => [x + Math.cos((s / 24) * TAU) * 0.055, floor, z + Math.sin((s / 24) * TAU) * 0.055]))
+  })
+
+  return build(count, seed, [
+    onPaths(33, 5, links, 0.007),
+    onPaths(15, 5, joints, 0.007),
+    onPaths(6, 4, hubs, 0.006),
+    onPaths(15, 5, stand, 0.007),
+    onPaths(8, 5, gripper, 0.006),
+    { w: 6, g: 4, at: (r) => [block[0] + (r() - 0.5) * 0.19, block[1] + (r() - 0.5) * 0.19, (r() - 0.5) * 0.19] },
+    onPaths(9, 5, traces, 0.005),
+    onPaths(3, 4, pads, 0.005),
+    dust(7, 2),
+  ])
+}
+
 // Work: a cube of light with a turned cube inside it.
 function cube(count, seed) {
   const h = 0.72
@@ -491,7 +572,7 @@ function cube(count, seed) {
   ])
 }
 
-// Why SL: four strands that wind around each other, one per service.
+// Why SL: four strands that wind around each other, one per software service.
 function helix(count, seed) {
   const strands = [0, 1, 2, 3].map((i) => {
     const pts = []
@@ -549,12 +630,13 @@ function path(count, seed) {
   ])
 }
 
-// Builders in `SHAPES` order; the last shape ('orb-end') is the orb again. Seeds stay 11, 12, ... so every
-// shape is identical wherever it is built (here or in shapes.worker.js).
-const BUILDERS = [orb, rings, field, web, ai, cloud, security, cube, helix, path]
+// Builders in `SHAPES` order; the last shape ('orb-end') is the orb again. Each keeps a fixed seed, so every
+// shape is identical wherever it is built (here or in shapes.worker.js) and whatever is added around it.
+const BUILDERS = [orb, rings, field, web, ai, cloud, security, hardware, cube, helix, path]
+const SEEDS = [11, 12, 13, 14, 15, 16, 17, 21, 18, 19, 20]
 
 /** Builds one shape, by its index in `SHAPES`. */
 export function buildShape(index, count) {
   const k = index === SHAPES.length - 1 ? 0 : index
-  return BUILDERS[k](count, 11 + k)
+  return BUILDERS[k](count, SEEDS[k])
 }
