@@ -83,6 +83,17 @@ export const showcaseProjects = [
     caseStudyUrl: '#',
   },
   {
+    id: 'sl-website',
+    name: 'SL Website',
+    category: 'Website',
+    description:
+      'The site you are on now: our services, work and blog, with a 3D particle scene on the home page that changes shape as you scroll.',
+    tech: ['React', 'Three.js', 'GSAP', 'TailwindCSS'],
+    image: '/images/projects/sl-website.webp',
+    liveUrl: 'https://www.sl-gh.com',
+    caseStudyUrl: '#',
+  },
+  {
     id: 'uni-cam',
     name: 'Uni-cam',
     category: 'SaaS',
