@@ -117,9 +117,10 @@ export const showcaseProjects = [
     name: 'Restaurant',
     category: 'Website',
     description: 'A food ordering website for a restaurant, with a menu, promotions, a cart and order pages.',
-    tech: ['React', 'TypeScript', 'Framer Motion'],
+    tech: ['React', 'TypeScript', 'TailwindCSS'],
     image: '/images/projects/restaurant.webp',
-    // The old URL (restaurant-three-steel.vercel.app) now serves someone else's site; link removed 2026-12-20.
+    // The old URL (restaurant-three-steel.vercel.app) serves someone else's site; this one is from chris008123/Restaurant.
+    liveUrl: 'https://delicio-blond.vercel.app',
     caseStudyUrl: '#',
   },
   {
