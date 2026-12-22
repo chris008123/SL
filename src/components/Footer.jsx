@@ -80,7 +80,7 @@ export default function Footer() {
               <span className="font-display text-xl font-semibold text-dark-950 dark:text-white">SL</span>
             </Link>
             <p className="mt-4 max-w-sm text-muted">
-              Websites, apps, AI and secure cloud systems, built in Kumasi for clients in Ghana and abroad.
+              Websites, apps, AI, secure cloud systems and hardware, built in Kumasi for clients in Ghana and abroad.
             </p>
             <ul className="mt-6 space-y-1 text-sm">
               <li>
@@ -112,7 +112,7 @@ export default function Footer() {
                       to={link.path}
                       className="flex min-h-[40px] items-center gap-2.5 text-sm text-muted transition-colors hover:text-dark-950 dark:hover:text-white"
                     >
-                      {link.dot && <span className={`h-1.5 w-1.5 rounded-full ${link.dot}`} aria-hidden="true" />}
+                      {link.dot && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${link.dot}`} aria-hidden="true" />}
                       {link.name}
                     </Link>
                   </li>

@@ -27,9 +27,9 @@ export const ROUTE_SEO = {
       'Meet SL, a Ghana-based technology company with offices in Kumasi and Accra, helping businesses grow with modern software and AI.',
   },
   '/services': {
-    title: 'Web, AI, Cloud & Cybersecurity Services in Ghana | SL',
+    title: 'Web, AI, Cloud, Security & Hardware Services in Ghana | SL',
     description:
-      'Web development, AI and machine learning, cloud solutions and cybersecurity for Ghanaian businesses and international clients. Request a quote.',
+      'Web development, AI and machine learning, cloud, cybersecurity and embedded hardware for Ghanaian businesses and international clients. Request a quote.',
   },
   '/products': {
     title: 'Our Projects & Platforms | Built by SL in Ghana',

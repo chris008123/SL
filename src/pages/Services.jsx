@@ -5,12 +5,13 @@ import Button from '../components/ui/Button'
 import CoreFallback from '../three/CoreFallback'
 import { steps } from '../data/process'
 
-// The eight services, grouped under the four colours the whole site uses for web, AI, cloud and security.
+// The nine services, grouped under the colours the whole site uses for web, AI, cloud, security and hardware.
 const PILLARS = [
   { id: 'web', name: 'Websites and apps', ink: 'text-web-ink dark:text-web-glow', inkWide: 'lg:text-web-ink lg:dark:text-web-glow', dot: 'bg-web' },
   { id: 'ai', name: 'AI and data', ink: 'text-ai-ink dark:text-ai-glow', inkWide: 'lg:text-ai-ink lg:dark:text-ai-glow', dot: 'bg-ai' },
   { id: 'cloud', name: 'Cloud and backend', ink: 'text-cloud-ink dark:text-cloud-glow', inkWide: 'lg:text-cloud-ink lg:dark:text-cloud-glow', dot: 'bg-cloud' },
   { id: 'security', name: 'Security', ink: 'text-security-ink dark:text-security-glow', inkWide: 'lg:text-security-ink lg:dark:text-security-glow', dot: 'bg-security' },
+  { id: 'hardware', name: 'Hardware', ink: 'text-hardware-ink dark:text-hardware-glow', inkWide: 'lg:text-hardware-ink lg:dark:text-hardware-glow', dot: 'bg-hardware' },
 ]
 
 // `form` is the value the contact form's service list uses, so "Ask about" links can preselect it.
@@ -151,6 +152,29 @@ const services = [
     ],
     tools: ['OWASP', 'Burp Suite', 'Nessus', 'Splunk', 'CrowdStrike', 'HashiCorp Vault'],
   },
+  {
+    id: 'hardware',
+    pillar: 'hardware',
+    title: 'Hardware and embedded systems',
+    short: 'Embedded systems', // for the side list, where its group is already called Hardware
+    ask: 'hardware',
+    form: 'Hardware & Embedded Systems',
+    desc: 'Devices that sense, move and switch things, and the code that runs on them. We take an idea from wiring diagram and 3D model to a working prototype you can hold.',
+    features: [
+      'Microcontroller programming (firmware)',
+      'Robotics and motor control',
+      'Sensors, joysticks and displays',
+      'Circuit design and wiring diagrams',
+      '3D models of parts and enclosures',
+      'Prototype building and testing',
+    ],
+    tools: ['Arduino', 'C++', 'servo drivers', '3D CAD'],
+    // Finished hardware on the Work page; the ids match data/projects.js.
+    work: [
+      { name: 'Robot Arm', id: 'robot-arm' },
+      { name: 'Extension Board', id: 'extension-board' },
+    ],
+  },
 ]
 
 const pillarOf = Object.fromEntries(PILLARS.map((p) => [p.id, p]))
@@ -170,13 +194,13 @@ export default function Services() {
         Services
       </h1>
       <p className="mt-6 max-w-2xl text-lead text-muted">
-        Eight services from one team in Kumasi: websites and apps, AI and data, cloud and backend systems, and security.
+        Nine services from one team in Kumasi: websites and apps, AI and data, cloud and backend systems, security, and hardware.
       </p>
 
       <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-12">
         {/* On wide screens this list stays beside the text and marks the service being read. */}
         <nav aria-label="Services on this page" className="lg:sticky lg:top-28 lg:col-span-3 lg:self-start">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-1 lg:gap-y-7">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-1 lg:gap-y-7 lg:[@media(max-height:740px)]:gap-y-4">
             {PILLARS.map((p) => (
               <div key={p.id}>
                 <p className={`flex items-center gap-2 text-sm font-semibold ${p.ink}`}>
@@ -194,11 +218,11 @@ export default function Services() {
                             to={`#${s.id}`}
                             aria-current={current ? 'location' : undefined}
                             // The marker shows only on wide screens, where the list stays beside the text.
-                            className={`flex min-h-[44px] items-center border-l-2 border-transparent pl-3 text-muted transition-colors hover:text-dark-950 dark:hover:text-white lg:min-h-[40px] ${
+                            className={`flex min-h-[44px] items-center border-l-2 border-transparent pl-3 text-muted transition-colors hover:text-dark-950 dark:hover:text-white lg:min-h-[40px] lg:[@media(max-height:740px)]:min-h-[32px] ${
                               current ? `lg:border-current lg:font-semibold ${p.inkWide}` : ''
                             }`}
                           >
-                            {s.title}
+                            {s.short ?? s.title}
                           </Link>
                         </li>
                       )
@@ -242,6 +266,20 @@ export default function Services() {
                   <div>
                     <h3 className="text-sm font-semibold text-dark-950 dark:text-white">Tools we use</h3>
                     <p className="mt-4 text-muted">{listFormat.format(s.tools)}.</p>
+                    {s.work && (
+                      <>
+                        <h3 className="mt-8 text-sm font-semibold text-dark-950 dark:text-white">What we&apos;ve built</h3>
+                        <ul className="mt-2">
+                          {s.work.map((w) => (
+                            <li key={w.id}>
+                              <Link to={`/products#${w.id}`} className="link inline-flex min-h-[44px] items-center">
+                                {w.name}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
                     <Link
                       to={`/contact?service=${encodeURIComponent(s.form)}`}
                       className="link mt-6 inline-flex min-h-[44px] items-center gap-1.5"
