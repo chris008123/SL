@@ -22,6 +22,7 @@ export default function SmoothScroll({ children }) {
   const [lenis, setLenis] = useState(null)
   const { pathname, hash } = useLocation()
   const lastPath = useRef(null)
+  const arrivedPath = useRef(null) // the page whose first #hash jump is done
 
   // Pinned, scroll-driven sections only make sense from the top, so a reload starts there
   // instead of the browser restoring a spot in the middle of a pin.
@@ -55,28 +56,45 @@ export default function SmoothScroll({ children }) {
   // Route change: jump to the top, or to the element named in the hash.
   useEffect(() => {
     const scrollTo = (target, immediate) => {
-      if (lenis) lenis.scrollTo(target, { immediate, offset: typeof target === 'number' ? 0 : HEADER_OFFSET, force: true })
-      else if (typeof target === 'number') window.scrollTo(0, target)
+      if (lenis) {
+        // Lenis measures the page a moment late and never scrolls past the height it knows, so a page
+        // that has just replaced its loading placeholder would stop short. Measure it now.
+        lenis.resize()
+        lenis.scrollTo(target, { immediate, offset: typeof target === 'number' ? 0 : HEADER_OFFSET, force: true })
+      } else if (typeof target === 'number') window.scrollTo(0, target)
       else {
         const top = target.getBoundingClientRect().top + window.scrollY + HEADER_OFFSET
-        window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' })
+        window.scrollTo({ top, behavior: reduced || immediate ? 'auto' : 'smooth' })
       }
     }
 
     // A new page starts at the top; a link to a spot on the same page scrolls straight there.
     const samePage = lastPath.current === pathname
     lastPath.current = pathname
-    if (!samePage) scrollTo(0, true)
+    if (!samePage) {
+      arrivedPath.current = null
+      scrollTo(0, true)
+    }
 
     let frame
     if (hash) {
-      // Wait two frames so the new page has rendered before measuring.
-      frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => {
-          const el = document.getElementById(decodeURIComponent(hash.slice(1)))
-          if (el) scrollTo(el, false)
-        })
-      })
+      // Pages load on demand, so the target may not exist yet: look on every frame until it
+      // does (giving up after 10 s, or once the visitor scrolls), then let it render before measuring.
+      const id = decodeURIComponent(hash.slice(1))
+      const giveUp = performance.now() + 10000
+      const startY = window.scrollY
+      const find = () => {
+        const el = document.getElementById(id)
+        // Arriving on a page jumps straight to the spot; links within the page glide.
+        if (el) {
+          frame = requestAnimationFrame(() => {
+            scrollTo(el, arrivedPath.current !== pathname)
+            arrivedPath.current = pathname
+          })
+        }
+        else if (performance.now() < giveUp && Math.abs(window.scrollY - startY) < 50) frame = requestAnimationFrame(find)
+      }
+      frame = requestAnimationFrame(find)
     }
 
     // New page, new layout: recalculate every trigger once it has painted.

@@ -96,7 +96,7 @@ export default function Products() {
           Our work
         </h1>
         <p className="mt-6 max-w-2xl text-lead text-muted">
-          Websites, mobile apps and dashboards we designed, built and launched for clients and for ourselves.
+          Websites, mobile apps, dashboards and hardware we designed and built for clients and for ourselves.
         </p>
 
         {/* Featured project, shown large */}

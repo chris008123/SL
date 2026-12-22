@@ -23,6 +23,7 @@ const pillarSwatches = [
   { name: 'AI', base: '#3B82F6', ink: '#1D4ED8', glow: '#60A5FA' },
   { name: 'Cloud', base: '#22C55E', ink: '#15803D', glow: '#4ADE80' },
   { name: 'Security', base: '#A855F7', ink: '#7E22CE', glow: '#C084FC' },
+  { name: 'Hardware', base: '#EC4899', ink: '#BE185D', glow: '#F472B6' },
 ]
 
 const typeScale = [
@@ -74,7 +75,7 @@ export default function Styleguide() {
       </Block>
 
       <Block title="Service pillars">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {pillarSwatches.map((p, i) => (
             <div key={p.name} className="card p-4">
               <div className="mb-4 flex h-16 overflow-hidden rounded-chip">

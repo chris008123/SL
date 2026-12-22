@@ -7,12 +7,13 @@ import { useLenis } from '../motion/SmoothScroll'
 import { prefersReducedMotion } from '../motion/useReducedMotion'
 import Button from './ui/Button'
 
-// The four service pillars carry their colour everywhere they appear.
+// The five service pillars carry their colour everywhere they appear.
 export const pillars = [
   { name: 'Web Development', path: '/services#web-dev', dot: 'bg-web', note: 'Sites, web apps and mobile apps' },
   { name: 'AI & Machine Learning', path: '/services#ai-ml', dot: 'bg-ai', note: 'Automation and smart features' },
   { name: 'Cloud Solutions', path: '/services#cloud', dot: 'bg-cloud', note: 'Hosting, DevOps and scale' },
   { name: 'Cybersecurity', path: '/services#security', dot: 'bg-security', note: 'Audits, testing and monitoring' },
+  { name: 'Hardware & Embedded Systems', path: '/services#hardware', dot: 'bg-hardware', note: 'Devices, robotics and firmware' },
 ]
 
 const pages = [

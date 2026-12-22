@@ -29,6 +29,7 @@ export const formServices = [
   'Data Analytics',
   'UI/UX Design',
   'API & Backend',
+  'Hardware & Embedded Systems',
   'Other',
 ]
 

@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 // SL redesign tokens.
-// Colour roles: primary (sky) = interactive, pillar colours = the four services,
+// Colour roles: primary (sky) = interactive, pillar colours = the five service groups,
 // accent (fuchsia) = brand gradient only, dark (slate) = surfaces and text.
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
@@ -47,12 +47,13 @@ export default {
           900: '#0f172a',
           950: '#020617',
         },
-        // The four service pillars. `ink` is the text-safe shade for light mode (>= 4.5:1 on white),
+        // The five service pillars. `ink` is the text-safe shade for light mode (>= 4.5:1 on white),
         // `glow` the shade for dark mode (>= 7:1 on dark-950).
         web: { DEFAULT: '#f97316', ink: '#c2410c', glow: '#fb923c' },
         ai: { DEFAULT: '#3b82f6', ink: '#1d4ed8', glow: '#60a5fa' },
         cloud: { DEFAULT: '#22c55e', ink: '#15803d', glow: '#4ade80' },
         security: { DEFAULT: '#a855f7', ink: '#7e22ce', glow: '#c084fc' },
+        hardware: { DEFAULT: '#ec4899', ink: '#be185d', glow: '#f472b6' },
       },
       fontFamily: {
         // Self-hosted variable fonts (see main.jsx).

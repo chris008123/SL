@@ -41,12 +41,12 @@ const teamRows = [
     ],
   },
   {
-    label: 'The wider team',
+    label: 'Also on the team',
     cols: 'sm:grid-cols-2 lg:grid-cols-4',
     people: [
       { name: 'Siisi Botwe', role: 'Senior graphic designer', initials: 'SB', bio: 'Graphic designer with a background in fintech and healthcare technology.' },
       { name: 'Joe Tibuah', role: 'Data protection officer', initials: 'JT', bio: 'Leads compliance, building privacy into our digital services from the start.' },
-      { name: 'Chris Appiah Jnr', role: 'Trading manager', initials: 'CAJ', bio: 'Market operations, with a background in high-frequency trading.' },
+      { name: 'Chris Appiah Jnr', role: 'Trading and marketing manager', initials: 'CAJ', bio: 'Runs trading and marketing, with a background in high-frequency trading.' },
       { name: 'Francis Amewoyi Walker', role: 'Junior developer', initials: 'FAW', bio: 'Software engineer working in Python and Django, focused on clean, efficient code.' },
     ],
   },
@@ -103,7 +103,7 @@ export default function About() {
         </h1>
         <p className="mt-6 max-w-2xl text-lead text-muted">
           We design and build software for businesses: websites, mobile apps, AI tools and cloud systems. SL started in 2025
-          with five developers. Today we are 10+ people with offices in Accra and Kumasi, and we have finished 50+ projects for
+          with five developers. Today we are 14 people with offices in Accra and Kumasi, and we have finished 50+ projects for
           50+ clients.
         </p>
 
@@ -161,7 +161,7 @@ export default function About() {
           <h2 id="team-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white md:text-5xl">
             The team
           </h2>
-          <p className="mt-4 max-w-xl text-lead text-muted">The people who run SL, across design, engineering, operations and finance.</p>
+          <p className="mt-4 max-w-xl text-lead text-muted">Some of the people behind SL, across design, engineering, marketing, operations and finance.</p>
           <div className="mt-12">
             {teamRows.map((row, r) => (
               <div key={row.label} className={r === 0 ? '' : 'hairline mt-12 border-t pt-10'}>
@@ -193,6 +193,10 @@ export default function About() {
                 </ul>
               </div>
             ))}
+            <div className="hairline mt-12 border-t pt-10">
+              <h3 className="font-display text-xl font-semibold text-dark-950 dark:text-white">Department heads: coming soon</h3>
+              <p className="mt-2 max-w-xl text-muted">SL is 14 people, more than are named above. We&apos;ll list the head of each department and the people in it here soon.</p>
+            </div>
           </div>
         </section>
 

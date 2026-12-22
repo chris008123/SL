@@ -64,6 +64,17 @@ const pillarServices = [
     dot: 'bg-security',
     ink: 'text-security-ink dark:text-security-glow',
   },
+  {
+    key: 'hardware',
+    id: 'hardware',
+    short: 'Hardware',
+    title: 'Hardware and embedded systems',
+    more: 'More about hardware',
+    description: 'Devices that sense and move, like our joystick-controlled robot arm, with the wiring, the 3D model and the code inside them.',
+    features: ['Microcontroller programming', 'Robotics', 'Circuit design', 'Working prototypes'],
+    dot: 'bg-hardware',
+    ink: 'text-hardware-ink dark:text-hardware-glow',
+  },
 ]
 
 const howWeWork = [
@@ -74,8 +85,8 @@ const howWeWork = [
   { title: 'Security from the start', desc: 'Security checks are part of every build, from the first line of code.' },
 ]
 
-// Chosen by the company (2026-12-20: Restaurant in place of E-commerce; 2026-12-21: Richie's Bank in place of Miuzicly); the Work page lists everything.
-const homeWork = ['richies-bank','tutorly', 'rabi', 'uni-cam', 'restaurant']
+// Chosen by the company (2026-12-20: Restaurant in place of E-commerce; 2026-12-21: Richie's Bank in place of Miuzicly; 2026-12-22: ResQ in place of Restaurant); the Work page lists everything.
+const homeWork = ['richies-bank', 'tutorly', 'rabi', 'uni-cam', 'resq']
 const workItems = [featuredProject, ...homeWork.map((id) => showcaseProjects.find((p) => p.id === id)).filter(Boolean)]
 
 // On phones the 3D sits behind the text, so text blocks get a soft backing there.
@@ -148,7 +159,7 @@ function WorkCard({ project }) {
   )
 }
 
-// The four pillars in their service colours, so the words match what you see in 3D.
+// Four of the services in their colours, so the words match what you see in 3D.
 function HeroStatement({ className = '', ...rest }) {
   return (
     <div className={className} {...rest}>
@@ -277,7 +288,8 @@ export default function Home() {
           const panels = qa('[data-pillar-panel]')
 
           if (desktop) {
-            // Services: pin the section and step through the four pillars.
+            // Services: pin the section and step through the services, one screen of scrolling each.
+            const last = panels.length - 1
             gsap.set(q('[data-panels]'), { display: 'grid' })
             gsap.set(panels, { gridArea: '1 / 1' })
             gsap.set(q('[data-pillar-tabs]'), { display: 'flex' })
@@ -286,13 +298,13 @@ export default function Home() {
               scrollTrigger: {
                 trigger: q('[data-pin="services"]'),
                 start: 'top top',
-                end: () => `+=${window.innerHeight * 3}`,
+                end: () => `+=${window.innerHeight * last}`,
                 pin: true,
                 scrub: 0.6,
                 invalidateOnRefresh: true,
                 onUpdate: (self) => {
-                  sceneState.focus = self.progress * 3 + 0.5
-                  const idx = Math.min(3, Math.round(self.progress * 3))
+                  sceneState.focus = self.progress * last + 0.5
+                  const idx = Math.min(last, Math.round(self.progress * last))
                   if (idx !== activeRef.current) {
                     activeRef.current = idx
                     setActivePillar(idx)
@@ -300,7 +312,7 @@ export default function Home() {
                 },
               },
             })
-            for (let k = 1; k < 4; k++) {
+            for (let k = 1; k <= last; k++) {
               tl.to(panels[k - 1], { autoAlpha: 0, y: -40 }, k - 0.7).fromTo(
                 panels[k],
                 { autoAlpha: 0, y: 40 },
@@ -308,7 +320,7 @@ export default function Home() {
                 k - 0.5,
               )
             }
-            tl.set({}, {}, 3)
+            tl.set({}, {}, last)
             servicesTrigger.current = tl.scrollTrigger
 
             // Work: pin and slide the projects sideways; images drift inside their frames.
@@ -391,7 +403,7 @@ export default function Home() {
   const goToPillar = (i) => {
     const st = servicesTrigger.current
     if (!st) return
-    const y = st.start + ((st.end - st.start) * i) / 3
+    const y = st.start + ((st.end - st.start) * i) / (pillarServices.length - 1)
     if (lenis) lenis.scrollTo(y, { duration: 1.2 })
     else window.scrollTo({ top: y, behavior: 'smooth' })
   }
@@ -500,9 +512,9 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Services: four pillars, one at a time, each with its own shape ── */}
+        {/* ── Services: five pillars, one at a time, each with its own shape ── */}
         <div data-chapter="services">
-          <section data-pin="services" aria-labelledby="services-title" className="relative lg:flex lg:h-screen lg:items-center">
+          <section data-pin="services" aria-labelledby="services-title" className="relative lg:flex lg:h-screen lg:items-center lg:pt-[4.5rem]">
             <div className="container-custom grid py-24 md:py-32 lg:grid-cols-2 lg:py-0">
               <div>
                 <h2 id="services-title" className="font-display text-display-sm font-semibold text-dark-950 dark:text-white">
@@ -510,7 +522,7 @@ export default function Home() {
                 </h2>
 
                 {/* Desktop: jump between pillars (shown only while the section is pinned) */}
-                <ol data-pillar-tabs className="mt-5 hidden flex-wrap gap-1" aria-label="Services">
+                <ol data-pillar-tabs className="mt-5 hidden w-max gap-1" aria-label="Services">
                   {pillarServices.map((p, i) => (
                     <li key={p.key}>
                       <button
@@ -530,7 +542,7 @@ export default function Home() {
                   ))}
                 </ol>
 
-                <div data-panels className="mt-10 grid gap-6 lg:mt-14">
+                <div data-panels className="mt-10 grid gap-6 lg:mt-14 lg:[@media(max-height:700px)]:mt-8">
                   {pillarServices.map((p) => (
                     <article
                       key={p.key}
@@ -560,7 +572,7 @@ export default function Home() {
                   ))}
                 </div>
 
-                <p className="mt-10 text-muted">
+                <p className="mt-10 text-muted lg:[@media(max-height:700px)]:mt-6">
                   We also do data analytics.{' '}
                   <Link to="/services" className="link">
                     See all services

@@ -9,10 +9,10 @@ const FOV = 35 // must match the camera in CoreCanvas
 const TAU = Math.PI * 2
 const EASED = ['x', 'y', 'scale', 'dolly', 'rotY', 'dim', 'glow', 'scatter']
 
-// Point colours by group: web, AI, cloud, security, then a light accent.
+// Point colours by group: web, AI, cloud, security, a light accent, then hardware.
 const PALETTE = {
-  dark: ['#fb923c', '#60a5fa', '#4ade80', '#c084fc', '#bae6fd'],
-  light: ['#ea580c', '#2563eb', '#16a34a', '#9333ea', '#0369a1'],
+  dark: ['#fb923c', '#60a5fa', '#4ade80', '#c084fc', '#bae6fd', '#f472b6'],
+  light: ['#ea580c', '#2563eb', '#16a34a', '#9333ea', '#0369a1', '#db2777'],
 }
 
 /* ── Points: one buffer, morphing from the current shape (position) to the next (aTo) ── */
@@ -27,7 +27,7 @@ const pointsVertex = /* glsl */ `
   uniform float uGlow;
   uniform float uPulse;
   uniform float uDark;
-  uniform vec3 uPal[5];
+  uniform vec3 uPal[6];
   attribute vec3 aTo;
   attribute float aGroupFrom;
   attribute float aGroupTo;
@@ -70,7 +70,7 @@ const pointsVertex = /* glsl */ `
 
     vec3 c = mix(uPal[int(aGroupFrom + 0.5)], uPal[int(aGroupTo + 0.5)], m);
     // The light accent burns a little hotter, so the centre reads as light rather than grey.
-    float accent = mix(step(3.5, aGroupFrom), step(3.5, aGroupTo), m);
+    float accent = mix(1.0 - step(0.5, abs(aGroupFrom - 4.0)), 1.0 - step(0.5, abs(aGroupTo - 4.0)), m);
     c *= 1.0 + accent * 0.6 * uDark;
     // Bands of light run across the shape, strongest on the AI network.
     float band = pow(max(sin(uTime * 2.2 - p.x * 3.2 - p.y * 1.1), 0.0), 14.0) * uPulse;
@@ -122,7 +122,7 @@ export default function ParticleCore({ dark, quality }) {
   const size = useThree((s) => s.size)
   const count = quality.count
   // Shape cache. The opening frame needs the orb and the first morph target, so those two are built now;
-  // a worker builds the rest off the main thread (building all ten here froze the hero entrance for ~0.3 s).
+  // a worker builds the rest off the main thread (building them all here froze the hero entrance for ~0.3 s).
   // A shape needed before the worker delivers it is built on the spot (shapeAt), exactly as before.
   const shapes = useMemo(() => {
     const list = new Array(SHAPES.length).fill(null)

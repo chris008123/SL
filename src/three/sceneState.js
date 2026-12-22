@@ -49,19 +49,19 @@ const DESKTOP = [
   pose(1.6, { y: -0.56, scale: 0.95, shape: 2, dim: 0.7, glow: 0.25 }),
   // services (2): one shape per service beside the panels (see the focus logic below)
   pose(2.0, { x: 0.62, scale: 0.72, shape: 3, glow: 0.4 }),
-  pose(2.88, { x: 0.62, scale: 0.72, shape: 6, glow: 0.4 }),
+  pose(2.88, { x: 0.62, scale: 0.72, shape: 7, glow: 0.4 }),
   // work (3): small, in the gap between the heading and the button, above the project images
   // (the camera turns 35% of the way toward the shape, so on screen it sits about 65% as far out)
-  pose(3.0, { x: 0.16, y: 1.1, scale: 0.18, shape: 7, dim: 0.65, glow: 0.3 }),
-  pose(3.7, { x: 0.16, y: 1.1, scale: 0.18, shape: 7, dim: 0.65, glow: 0.3 }),
+  pose(3.0, { x: 0.16, y: 1.1, scale: 0.18, shape: 8, dim: 0.65, glow: 0.3 }),
+  pose(3.7, { x: 0.16, y: 1.1, scale: 0.18, shape: 8, dim: 0.65, glow: 0.3 }),
   // why (4)
-  pose(4.0, { x: -0.5, scale: 0.85, shape: 8 }),
-  pose(4.7, { x: -0.5, scale: 0.85, shape: 8 }),
+  pose(4.0, { x: -0.5, scale: 0.85, shape: 9 }),
+  pose(4.7, { x: -0.5, scale: 0.85, shape: 9 }),
   // process (5): the road through six stops, between the heading and the steps
-  pose(5.0, { y: 0.1, scale: 1.35, shape: 9, dim: 0.7, glow: 0.3 }),
-  pose(5.7, { y: 0.1, scale: 1.35, shape: 9, dim: 0.7, glow: 0.3 }),
+  pose(5.0, { y: 0.1, scale: 1.35, shape: 10, dim: 0.7, glow: 0.3 }),
+  pose(5.7, { y: 0.1, scale: 1.35, shape: 10, dim: 0.7, glow: 0.3 }),
   // cta (6): back to the orb, centre stage and brightest
-  pose(6.0, { scale: 1.12, shape: 10, glow: 1 }),
+  pose(6.0, { scale: 1.12, shape: 11, glow: 1 }),
 ]
 
 // Phones and portrait tablets: everything centred, dimmer behind text.
@@ -94,22 +94,23 @@ export function sampleKeyframes(progress, portrait, out = {}) {
   // The pinned panels set sceneState.focus so the 3D and the text always agree.
   const chapter = Math.floor(progress)
   if (chapter !== 2) out.focus = -1
-  else out.focus = sceneState.focus >= 0 ? sceneState.focus : Math.min((progress - 2) * 4, 3.999)
+  else out.focus = sceneState.focus >= 0 ? sceneState.focus : Math.min((progress - 2) * PILLARS.length, PILLARS.length - 0.001)
 
-  // Each service has its own shape (web 3, AI 4, cloud 5, security 6). It holds while its
+  // Each service has its own shape (web 3, AI 4, cloud 5, security 6, hardware 7). It holds while its
   // panel is up and morphs as the next panel takes over.
   if (out.focus >= 0) {
-    const f = Math.min(Math.max(out.focus - 0.5, 0), 3)
-    const i = Math.min(Math.floor(f), 2)
+    const f = Math.min(Math.max(out.focus - 0.5, 0), PILLARS.length - 1)
+    const i = Math.min(Math.floor(f), PILLARS.length - 2)
     out.shape = 3 + i + smooth(Math.min(Math.max((f - i - 0.4) / 0.4, 0), 1))
   }
   return out
 }
 
-// The four pillars, in the order they appear everywhere on the site.
+// The five pillars, in the order they appear everywhere on the site.
 export const PILLARS = [
   { key: 'web', dark: '#f97316', light: '#ea580c' },
   { key: 'ai', dark: '#3b82f6', light: '#2563eb' },
   { key: 'cloud', dark: '#22c55e', light: '#16a34a' },
   { key: 'security', dark: '#a855f7', light: '#9333ea' },
+  { key: 'hardware', dark: '#ec4899', light: '#db2777' },
 ]
