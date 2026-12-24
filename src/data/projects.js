@@ -156,6 +156,18 @@ export const showcaseProjects = [
     caseStudyUrl: '#',
   },
   {
+    id: 'tellosign',
+    name: 'Tellosign',
+    category: 'Mobile App',
+    description:
+      'A sign language interpreter: spell a message with your hand, and the app shows it and reads it out loud. It also teaches the alphabet with a practice quiz, and the camera video never leaves the phone.',
+    tech: ['computer vision', 'on-device machine learning'],
+    image: '/images/projects/tellosign.webp',
+    // Not in the app stores yet; point this at the store listing when live.
+    liveUrl: '#',
+    caseStudyUrl: '#',
+  },
+  {
     id: 'sl-hub',
     name: 'SL Hub',
     category: 'Mobile App',
